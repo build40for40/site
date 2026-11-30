@@ -53,7 +53,7 @@ describe("access requests", () => {
     expect(sqlite.prepare("SELECT app FROM access_requests WHERE email = ?").get("maia@example.com")).toEqual({ app: "glisten" });
   });
 
-  test.each(["poppy", "handup"])("takes %s waiting list sign-ups", async (app) => {
+  test.each(["poppy", "handup", "spectrum"])("takes %s waiting list sign-ups", async (app) => {
     const { send, sqlite } = setup();
     const response = await send("access", { name: "Mac", email: "mac@example.com", app });
 
