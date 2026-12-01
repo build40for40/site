@@ -134,7 +134,8 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
       days.push({ ...base, status: "guest", sponsors: guestSponsors[day] ?? NO_SPONSORS });
     } else if (started(day)) {
       const shipped = history[day];
-      const idea = shipped ? { ...shipped, ...(guest ? { sponsors: guestSponsors[day] ?? NO_SPONSORS } : loaded.get(shipped.id)) } : locked.get(day);
+      // The title in history wins over the one from D1, so a shipped day can be retitled without touching the submission.
+      const idea = shipped ? { ...shipped, ...(guest ? { sponsors: guestSponsors[day] ?? NO_SPONSORS } : loaded.get(shipped.id)), title: shipped.title } : locked.get(day);
       const status = day === today && phase === "live" ? "live" : history[day]?.wrecked ? "wrecked" : "shipped";
       days.push(idea ? { ...base, status, idea } : { ...base, status: "open" });
     } else if (next < ranked.length) {
@@ -403,6 +404,17 @@ export const history: Record<number, ShippedIdea> = {
     appUrl: "https://build40for40.com/ember/",
     recordingUrl: "https://www.twitch.tv/build40for40",
     screenshot: "/screenshots/ember.webp",
+    shorts: [],
+  },
+  21: {
+    id: "750611df-55e7-41c8-9a2d-f72e26ceefd0",
+    title: "Forgetting urgent tasks with ADHD",
+    problem: "My wife regularly forgets to refuel her car, and has run out of fuel more than five times, needing rescue from the police and road services. She was recently diagnosed with ADHD. Is there an effective, tech friendly way to remind her, that could help with other forgotten tasks too?",
+    owner: "Alex",
+    sponsors: [{ name: "Anonymous", amount: 14 }],
+    buildTime: "4:40:00",
+    appUrl: "https://build40for40.com/spectrum/",
+    recordingUrl: "https://www.twitch.tv/build40for40",
     shorts: [],
   },
 };
