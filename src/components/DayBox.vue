@@ -473,7 +473,7 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
           >{{ descriptionExpanded ? "Show less" : "Read more" }}</button>
         </div>
         <template v-else-if="hackathon">
-          <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">{{ hackathon.story }}</p>
+          <p v-for="paragraph in hackathon.story" :key="paragraph" class="m-0 text-[15px] leading-snug text-night-sub text-pretty">{{ paragraph }}</p>
           <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
             <li v-for="rule in hackathon.rules" :key="rule" class="flex gap-2 text-[15px] leading-snug text-pretty">
               <span aria-hidden="true" class="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-hackathon"></span>{{ rule }}

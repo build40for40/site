@@ -78,7 +78,8 @@ export interface Hackathon {
   // A photo from the day, shown behind the panel until the app ships.
   image?: string;
   imageAlt?: string;
-  story: string;
+  // One string per paragraph.
+  story: string[];
   rules: string[];
 }
 
@@ -90,8 +91,10 @@ export const HACKATHONS: Record<number, Hackathon> = {
     where: "Plexal, Here East",
     image: "/stills/day-22.webp",
     imageAlt: "The hackathon rules on the big screen at Plexal: start fresh, build on Bluehost, help a small business, show what you built.",
-    story:
-      "Plot twist. At 9:06pm the night before, we found out about a 3 hour hackathon across town, so this morning we grabbed our laptops and ran. We’re at Plexal, Here East in Stratford, building something brand new on Bluehost’s AI Builder for a real small business. Today’s problem moves to tomorrow, same sponsors, same promise.",
+    story: [
+      "Plot twist. At 9:06, we found out about a 3 hour hackathon across town, like way across town in Stratford, building something brand new on Bluehost’s AI Builder for a real small business.",
+      "Arriving late, we had under 3 hours on the clock with £7,500 up for grabs. Only Samira and Lawrence were allowed to participate, both came in as finalists, but didn’t win. They have 18 more days to practice and get better.",
+    ],
     rules: [
       "3 hours on the clock. Entries close at 1:30pm UK.",
       "Built from scratch today, on Bluehost AI Builder.",
