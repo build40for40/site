@@ -8,6 +8,7 @@ import {
   BUILD_MS,
   DEFAULT_AMOUNT,
   GUEST_DAYS,
+  HACKATHONS,
   buildBoard,
   countdown,
   dayDate,
@@ -96,12 +97,20 @@ const upcoming = computed(() => board.value.days.filter((d) => d.status === "que
 
 const kicker = computed(() => {
   const { today, phase, isToday } = board.value;
+  // A hackathon day has no build clock of ours until its app is in, so it says where we went instead.
+  const hackathon = board.value.days[today - 1]?.status === "hackathon" ? HACKATHONS[today] : undefined;
+  if (phase === "live" && hackathon) {
+    return { tone: "text-hackathon", dot: "bg-hackathon motion-safe:animate-pulse", text: `Plot twist · Hackathon at ${hackathon.where}` };
+  }
   if (phase === "live") {
     const left = countdown(dayStart(today) + BUILD_MS - now.value);
     return { tone: "text-live", dot: "bg-live motion-safe:animate-pulse", text: `Live now · ${left} left` };
   }
   if (phase === "before") {
     return { tone: "text-night-muted", dot: "bg-queued", text: `Up next · 10:00 UK${isToday ? "" : `, ${dayDate(today)}`}` };
+  }
+  if (today < TOTAL_DAYS && hackathon) {
+    return { tone: "text-night-muted", dot: "bg-hackathon", text: `Day ${today} was a hackathon · Up next 10:00 UK, ${dayDate(today + 1)}` };
   }
   if (today < TOTAL_DAYS) {
     const sank = board.value.days[today - 1].status === "wrecked";
