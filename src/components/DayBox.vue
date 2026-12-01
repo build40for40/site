@@ -5,11 +5,13 @@ import BrandIcon from "./BrandIcon.vue";
 import ShareButton from "./ShareButton.vue";
 import StreamEmbed from "./StreamEmbed.vue";
 import {
+  HACKATHONS,
   SPONSOR_AMOUNTS,
   countdown,
   countdownParts,
   dayStart,
   guestTitle,
+  hackathonTitle,
   mergedSponsors,
   pad,
   raised,
@@ -82,12 +84,13 @@ const shippedIdea = computed(() => ({ recordingUrl: links.twitch, buildTime: "4:
 const sponsors = computed(() => idea.value?.sponsors ?? props.entry.sponsors ?? []);
 const total = computed(() => sponsors.value.reduce((sum, s) => sum + s.amount, 0));
 const isTodayEntry = computed(() => props.entry.day === props.today);
+const hackathon = computed(() => (props.entry.hackathon && props.entry.day ? HACKATHONS[props.entry.day] : undefined));
 const label = computed(() => statusLabel(props.entry, props.today));
 const glyph = computed(() => ({ live: "● ", shipped: "✓ ", wrecked: "✕ " })[props.entry.status as "live" | "shipped" | "wrecked"] ?? "");
 const start = computed(() => dayStart(props.entry.day ?? 1));
 const dayPrefix = computed(() => (props.entry.day ? `Day ${props.entry.day}: ` : ""));
 const isLive = computed(() => props.entry.status === "live");
-const isNext = computed(() => props.entry.day === props.nextDay && (props.entry.status === "queued" || props.entry.status === "guest"));
+const isNext = computed(() => props.entry.day === props.nextDay && (props.entry.status === "queued" || props.entry.status === "guest" || props.entry.status === "hackathon"));
 const isWrecked = computed(() => props.entry.status === "wrecked");
 // A shipwrecked day lays out like a shipped one: it still has a recording, shorts and a write-up.
 const isShipped = computed(() => props.entry.status === "shipped" || isWrecked.value);
@@ -117,7 +120,7 @@ const where = computed(() => {
   const { date, status } = props.entry;
   if (status === "us") return sponsorUs.team;
   if (status === "pool") return "No day yet";
-  const waiting = (status === "queued" || status === "guest") && start.value > props.now;
+  const waiting = (status === "queued" || status === "guest" || status === "hackathon") && start.value > props.now;
   return `${date}${waiting ? ` · starts in ${countdown(start.value - props.now)}` : ""}`;
 });
 const isUpFirst = computed(() => props.entry.status === "queued" && isTodayEntry.value);
@@ -130,7 +133,7 @@ const upNext = computed(() => {
   if (!isShipped.value || !isTodayEntry.value) return null;
   const next = props.days[props.today];
   if (!next) return null;
-  const title = next.idea?.title ?? (next.status === "guest" ? guestTitle(next.day) : "Up for grabs");
+  const title = next.idea?.title ?? (next.status === "guest" ? guestTitle(next.day) : next.status === "hackathon" ? hackathonTitle(next.day) : "Up for grabs");
   return { title, day: next.day };
 });
 
@@ -165,7 +168,7 @@ const sponsorNote = computed(
 // Days that are fixed link by day; ideas still moving through the queue link by idea.
 const shareUrl = computed(() => {
   const { status, day } = props.entry;
-  const param = status === "shipped" || status === "wrecked" || status === "live" || status === "guest" ? `day=${day}` : `idea=${idea.value?.id}`;
+  const param = status === "shipped" || status === "wrecked" || status === "live" || status === "guest" || status === "hackathon" ? `day=${day}` : `idea=${idea.value?.id}`;
   return `${import.meta.env.SITE}/?${param}`;
 });
 
@@ -184,6 +187,8 @@ const share = computed(() => {
       return { label: "Share the wreck", text: `We tried to build “${title}” live on 40 for 40 and it sank. Watch it go down.`, url };
     case "guest":
       return { label: "Share the guest day", text: `Secret guest day on 40 for 40, ${props.entry.date}. Who could it be?`, url };
+    case "hackathon":
+      return { label: "Share the plot twist", text: `Day ${props.entry.day} of 40 for 40: we ditched the plan and crashed a 3 hour hackathon.`, url };
     case "us":
       return { label: sponsorUs.share, text: "40 apps in 40 days, built live from London. Sponsor them so they can get real jobs.", url };
     default:
@@ -327,6 +332,14 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
             <p class="m-0 font-mono text-xs text-night-muted">Revealed live at 10:00 UK on {{ entry.date }}</p>
           </template>
 
+          <template v-else-if="entry.status === 'hackathon'">
+            <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linejoin="round" class="size-5.5 fill-none stroke-hackathon stroke-2">
+              <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+            </svg>
+            <span :class="kicker">Plot twist</span>
+            <p class="m-0 font-mono text-xs text-night-muted">Hackathon at {{ hackathon?.where }}, {{ entry.date }}</p>
+          </template>
+
           <template v-else-if="entry.status === 'us'">
             <video v-if="sponsorUs.video" :src="sponsorUs.video" :poster="sponsorUs.still" controls playsinline class="absolute inset-0 size-full bg-player object-cover"></video>
             <template v-else>
@@ -431,8 +444,9 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
 
       <template v-else>
         <p v-if="entry.guest && entry.status !== 'guest'" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-guest uppercase">{{ entry.guest }}</p>
+        <p v-if="entry.hackathon" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-hackathon uppercase">{{ entry.hackathon }}</p>
         <div class="flex items-start justify-between gap-3">
-          <h2 class="m-0 min-w-0 text-[26px] leading-[1.04] font-semibold tracking-tight md:text-3xl">{{ dayPrefix }}{{ idea?.title ?? guestTitle(entry.day) }}</h2>
+          <h2 class="m-0 min-w-0 text-[26px] leading-[1.04] font-semibold tracking-tight md:text-3xl">{{ dayPrefix }}{{ idea?.title ?? (entry.hackathon ? "Hackathon day" : guestTitle(entry.day)) }}</h2>
           <!-- Narrow screens have no room for the player, so its links move up here. -->
           <div v-if="watch || share" class="flex shrink-0 items-center gap-1.5 max-[24rem]:flex-col max-[24rem]:items-end lg:hidden">
             <a v-if="watch" :href="watch" target="_blank" rel="noopener" :aria-label="`Watch on ${brands[watchBrand].name}`" class="grid size-[30px] place-items-center p-0" :class="overlayPill"
@@ -452,6 +466,14 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
             @click="descriptionExpanded = !descriptionExpanded"
           >{{ descriptionExpanded ? "Show less" : "Read more" }}</button>
         </div>
+        <template v-else-if="hackathon">
+          <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">{{ hackathon.story }}</p>
+          <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
+            <li v-for="rule in hackathon.rules" :key="rule" class="flex gap-2 text-[15px] leading-snug text-pretty">
+              <span aria-hidden="true" class="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-hackathon"></span>{{ rule }}
+            </li>
+          </ul>
+        </template>
         <template v-else>
           <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">A special guest brings their own problem and builds it with us. It stays a secret until 10:00 on {{ entry.date }}.</p>
           <p class="m-0 text-[15px] leading-snug text-pretty">Same rules as every day: 4 hours 40 minutes on the clock, live on Twitch.</p>
@@ -468,7 +490,7 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
         <video v-if="isShipped && shippedIdea.demoUrl" :src="shippedIdea.demoUrl" :poster="shippedIdea.demoPoster ?? shippedIdea.screenshot" controls playsinline preload="none" aria-label="App demo" class="aspect-video w-full rounded-md bg-player lg:hidden" />
         <a v-if="entry.status === 'guest'" href="#join" class="self-start" :class="smallLink">Suggest a guest</a>
 
-        <div class="mt-auto flex flex-col gap-2.5 border-t border-night-line pt-3">
+        <div v-if="!entry.hackathon" class="mt-auto flex flex-col gap-2.5 border-t border-night-line pt-3">
           <template v-if="backed">
             <div :class="kicker">Thank you</div>
             <p class="m-0 text-[22px] leading-tight font-semibold tracking-tight">You’re sponsor #{{ count }}.</p>

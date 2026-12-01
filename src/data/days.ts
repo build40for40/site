@@ -44,7 +44,7 @@ export interface ShippedIdea extends Idea {
   wrecked?: boolean;
 }
 
-export type DayStatus = "shipped" | "wrecked" | "live" | "queued" | "guest" | "open";
+export type DayStatus = "shipped" | "wrecked" | "live" | "queued" | "guest" | "hackathon" | "open";
 
 export interface Day {
   key: string;
@@ -56,6 +56,8 @@ export interface Day {
   sponsors?: Sponsor[];
   // Set on every guest day, before and after it runs, so a shipped guest day still looks like one.
   guest?: string;
+  // The same for a hackathon day.
+  hackathon?: string;
 }
 
 export interface PoolIdea {
@@ -69,6 +71,34 @@ export type Phase = "before" | "live" | "after";
 export const GUEST_ROLES: Record<number, string> = { 15: "Exited Founder", 20: "Sunbaba CEO", 25: "Brand Director" };
 export const GUEST_DAYS = new Set(Object.keys(GUEST_ROLES).map(Number));
 export const guestTitle = (day = 0) => (GUEST_ROLES[day] ? `Guest: ${GUEST_ROLES[day]}` : "Guest day");
+
+export interface Hackathon {
+  name: string;
+  where: string;
+  story: string;
+  rules: string[];
+}
+
+// Days we gave up to a hackathon we found out about that morning. Like guest days, they take no idea from the queue,
+// so the day's locked problem moves to the next day instead of sinking.
+export const HACKATHONS: Record<number, Hackathon> = {
+  22: {
+    name: "Bluehost AI Builder",
+    where: "Plexal, Here East",
+    story:
+      "Plot twist. At 9:32 we found out about a 3 hour hackathon across town, so we grabbed our laptops and ran. We’re at Plexal, Here East in Stratford, building something brand new on Bluehost’s AI Builder for a real small business. Today’s problem moves to tomorrow, same sponsors, same promise.",
+    rules: [
+      "3 hours on the clock. Entries close at 1:30pm UK.",
+      "Built from scratch today, on Bluehost AI Builder.",
+      "It has to help a real small business.",
+      "Finalists at 3:30pm, demos and awards at 4:30pm.",
+    ],
+  },
+};
+export const HACKATHON_DAYS = new Set(Object.keys(HACKATHONS).map(Number));
+export const hackathonTitle = (day = 0) => (HACKATHONS[day] ? `Hackathon: ${HACKATHONS[day].name}` : "Hackathon");
+// Guest and hackathon days never take an idea from the queue.
+export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS]);
 export const DEFAULT_AMOUNT = 40;
 
 const DAY_MS = 86_400_000;
@@ -114,7 +144,7 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
   // sponsor arriving mid-build only reshuffles the days still to come.
   const locked = new Map<number, Idea>();
   for (let day = 1; day <= TOTAL_DAYS; day++) {
-    if (GUEST_DAYS.has(day) || !started(day) || history[day]) continue;
+    if (SET_ASIDE.has(day) || !started(day) || history[day]) continue;
     const taken = new Set([...locked.values()].map((idea) => idea.id));
     const start = dayStart(day);
     const pick = waiting.filter((idea) => !taken.has(idea.id) && raisedBy(idea, start) > 0).toSorted(byFunding((idea) => raisedBy(idea, start)))[0];
@@ -129,9 +159,18 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
 
   for (let day = 1; day <= TOTAL_DAYS; day++) {
     const guest = GUEST_DAYS.has(day);
-    const base = { key: `day-${day}`, day, date: dayDate(day), ...(guest ? { guest: guestTitle(day) } : {}) };
+    const hackathon = HACKATHON_DAYS.has(day);
+    const base = {
+      key: `day-${day}`,
+      day,
+      date: dayDate(day),
+      ...(guest ? { guest: guestTitle(day) } : {}),
+      ...(hackathon ? { hackathon: hackathonTitle(day) } : {}),
+    };
     if (guest && !(started(day) && history[day])) {
       days.push({ ...base, status: "guest", sponsors: guestSponsors[day] ?? NO_SPONSORS });
+    } else if (hackathon && !(started(day) && history[day])) {
+      days.push({ ...base, status: "hackathon" });
     } else if (started(day)) {
       const shipped = history[day];
       // The title in history wins over the one from D1, so a shipped day can be retitled without touching the submission.
@@ -459,11 +498,12 @@ export interface Entry {
   rank?: number;
   sponsors?: Sponsor[];
   guest?: string;
+  hackathon?: string;
 }
 
 export function statusLabel(entry: Entry, today: number) {
   if (entry.status === "queued") return entry.day === today ? "Up first" : raised(entry.idea!) ? "In the queue" : "Needs a sponsor";
-  return { shipped: "Shipped", wrecked: "Shipwrecked", live: "Live now", guest: "Guest day", open: "Up for grabs", pool: "In the pool", us: "Sponsor us" }[entry.status];
+  return { shipped: "Shipped", wrecked: "Shipwrecked", live: "Live now", guest: "Guest day", hackathon: "Hackathon", open: "Up for grabs", pool: "In the pool", us: "Sponsor us" }[entry.status];
 }
 
 export const tones: Record<EntryStatus, { dot: string; text: string; border: string; ring: string }> = {
@@ -472,16 +512,26 @@ export const tones: Record<EntryStatus, { dot: string; text: string; border: str
   live: { dot: "bg-live", text: "text-live", border: "border-live", ring: "ring-live" },
   queued: { dot: "bg-queued", text: "text-queued", border: "border-queued", ring: "ring-queued" },
   guest: { dot: "bg-guest", text: "text-guest", border: "border-guest", ring: "ring-guest" },
+  hackathon: { dot: "bg-hackathon", text: "text-hackathon", border: "border-hackathon", ring: "ring-hackathon" },
   open: { dot: "ring-1 ring-night-edge ring-inset", text: "text-night-sub", border: "border-night-edge", ring: "ring-night-edge" },
   pool: { dot: "ring-1 ring-queued ring-inset", text: "text-night-sub", border: "border-night-edge", ring: "ring-night-edge" },
   us: { dot: "bg-pop-blue", text: "text-pop-cyan", border: "border-pop-blue", ring: "ring-pop-blue" },
 };
 
-// A guest day that has started wears hazard tape: guest gold striped with how it went.
-const tape: Partial<Record<EntryStatus, string>> = {
-  shipped: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-shipped)_5px_10px)]",
-  wrecked: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-wrecked)_5px_10px)]",
-  live: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-live)_5px_10px)]",
+// A guest or hackathon day that has started wears hazard tape: its own colour striped with how it went.
+const tapes: Record<"guest" | "hackathon", Partial<Record<EntryStatus, string>>> = {
+  guest: {
+    shipped: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-shipped)_5px_10px)]",
+    wrecked: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-wrecked)_5px_10px)]",
+    live: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-live)_5px_10px)]",
+  },
+  hackathon: {
+    shipped: "bg-[repeating-linear-gradient(-45deg,var(--color-hackathon)_0_5px,var(--color-shipped)_5px_10px)]",
+    wrecked: "bg-[repeating-linear-gradient(-45deg,var(--color-hackathon)_0_5px,var(--color-wrecked)_5px_10px)]",
+    live: "bg-[repeating-linear-gradient(-45deg,var(--color-hackathon)_0_5px,var(--color-live)_5px_10px)]",
+  },
 };
-export const taped = (entry: Pick<Entry, "status" | "guest">) => Boolean(entry.guest && tape[entry.status]);
-export const dotFor = (entry: Pick<Entry, "status" | "guest">) => (taped(entry) ? tape[entry.status]! : tones[entry.status].dot);
+type Tapeable = Pick<Entry, "status" | "guest" | "hackathon">;
+const tapeFor = (entry: Tapeable) => (entry.guest ? tapes.guest : entry.hackathon ? tapes.hackathon : undefined)?.[entry.status];
+export const taped = (entry: Tapeable) => Boolean(tapeFor(entry));
+export const dotFor = (entry: Tapeable) => tapeFor(entry) ?? tones[entry.status].dot;
