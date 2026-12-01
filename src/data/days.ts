@@ -75,6 +75,9 @@ export const guestTitle = (day = 0) => (GUEST_ROLES[day] ? `Guest: ${GUEST_ROLES
 export interface Hackathon {
   name: string;
   where: string;
+  // A photo from the day, shown behind the panel until the app ships.
+  image?: string;
+  imageAlt?: string;
   story: string;
   rules: string[];
 }
@@ -85,8 +88,10 @@ export const HACKATHONS: Record<number, Hackathon> = {
   22: {
     name: "Bluehost AI Builder",
     where: "Plexal, Here East",
+    image: "/stills/day-22.webp",
+    imageAlt: "The hackathon rules on the big screen at Plexal: start fresh, build on Bluehost, help a small business, show what you built.",
     story:
-      "Plot twist. At 9:32 we found out about a 3 hour hackathon across town, so we grabbed our laptops and ran. We’re at Plexal, Here East in Stratford, building something brand new on Bluehost’s AI Builder for a real small business. Today’s problem moves to tomorrow, same sponsors, same promise.",
+      "Plot twist. At 9:06pm the night before, we found out about a 3 hour hackathon across town, so this morning we grabbed our laptops and ran. We’re at Plexal, Here East in Stratford, building something brand new on Bluehost’s AI Builder for a real small business. Today’s problem moves to tomorrow, same sponsors, same promise.",
     rules: [
       "3 hours on the clock. Entries close at 1:30pm UK.",
       "Built from scratch today, on Bluehost AI Builder.",
