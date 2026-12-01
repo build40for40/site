@@ -51,6 +51,12 @@ test("a shipped idea keeps its day with live sponsors and doesn't take another o
   expect(board.days.filter((d) => d.idea).map((d) => d.idea!.id)).toEqual(["joyo", "next"]);
 });
 
+test("a shipped day shows the title from history, even when the submission says something else", () => {
+  const shipped = { ...idea("fuel", 10), title: "Forgetting urgent tasks with ADHD", buildTime: "4:40:00", appUrl: "/spectrum/", recordingUrl: "#", shorts: [] };
+  const board = buildBoard([{ ...idea("fuel", 14), title: "Forgotten fuel refills" }], { 1: shipped }, Date.parse("2026-11-02T16:00:00Z"));
+  expect(board.days[0].idea).toMatchObject({ title: "Forgetting urgent tasks with ADHD", problem: "fuel", sponsors: [{ amount: 14 }] });
+});
+
 test("a day locks at 10:00, so a sponsor arriving mid-build only reshuffles the days still to come", () => {
   const paid = (id: string, ...payments: [string, number][]): Idea => ({
     ...idea(id, payments.reduce((sum, [, amount]) => sum + amount, 0)),
