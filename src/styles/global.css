@@ -35,6 +35,8 @@
   --color-wrecked: oklch(0.63 0.22 12);
   --color-queued: oklch(0.66 0.06 265);
   --color-guest: oklch(0.84 0.15 88);
+  /* Violet for surprise hackathon days. Strong enough to stay clear of queued's grey blue, and AA as text on the night panels. */
+  --color-hackathon: oklch(0.7 0.19 300);
 
 
   --color-pop-red: oklch(0.66 0.22 25);

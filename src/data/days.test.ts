@@ -93,3 +93,22 @@ test("a guest day keeps its label, and wears hazard tape only once it has run", 
   expect(after.days[13].guest).toBeUndefined();
   expect(dotFor(after.days[13])).toBe(tones[after.days[13].status].dot);
 });
+
+test("a hackathon day takes no problem, so the one that would have locked moves to the next day", () => {
+  const top = idea("stroke", 120);
+  const next = idea("juggling", 8);
+  const history = Object.fromEntries(Array.from({ length: 21 }, (_, i) => [i + 1, { ...idea(`done-${i + 1}`, 0), buildTime: "4:40:00", appUrl: "#", recordingUrl: "#", shorts: [] }]));
+  const board = buildBoard([top, next], history, Date.parse("2026-12-01T12:00:00Z"));
+
+  expect(board.today).toBe(22);
+  expect(board.days[21]).toMatchObject({ status: "hackathon", hackathon: "Hackathon: Bluehost AI Builder" });
+  expect(board.days[21].idea).toBeUndefined();
+  expect(board.days[22]).toMatchObject({ status: "queued", idea: { id: "stroke" } });
+  expect(board.days[23]).toMatchObject({ status: "queued", idea: { id: "juggling" } });
+  expect(dotFor(board.days[21])).toBe(tones.hackathon.dot);
+
+  const shipped = buildBoard([top, next], { ...history, 22: { ...idea("bluehost", 0), buildTime: "3:00:00", appUrl: "#", recordingUrl: "#", shorts: [] } }, Date.parse("2026-12-01T18:00:00Z"));
+  expect(shipped.days[21]).toMatchObject({ status: "shipped", hackathon: "Hackathon: Bluehost AI Builder" });
+  expect(dotFor(shipped.days[21])).toContain("--color-hackathon");
+  expect(dotFor(shipped.days[21])).toContain("--color-shipped");
+});

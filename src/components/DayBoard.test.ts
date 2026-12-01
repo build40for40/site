@@ -2,7 +2,7 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import type { ShippedIdea } from "../data/days";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { GUEST_DAYS } from "../data/days";
+import { SET_ASIDE } from "../data/days";
 
 const bodies = { registered: [] as string[], unregistered: [] as string[], dropped: [] as string[], hovers: new Map<string, number | { x: number; y: number } | null>() };
 
@@ -20,7 +20,7 @@ const physics = () => ({
 });
 
 // Every day but the guest days takes an idea before Day 1, so the rest of these 44 land in the pool, beside the disco ball.
-const SLOTS = 40 - GUEST_DAYS.size;
+const SLOTS = 40 - SET_ASIDE.size;
 // The pool holds the overflow ideas and the disco ball.
 const POOL_ITEMS = 44 - SLOTS + 1;
 const idea = (i: number) => ({ id: `idea-${i}`, title: `Idea ${i}`, problem: `Problem number ${i}`, sponsors: i < SLOTS ? [{ name: "Anonymous", amount: 100 - i }] : [] });
@@ -180,17 +180,17 @@ describe("the problems pool", () => {
     const w = await board();
     await vi.waitFor(() => expect(bodies.registered).toHaveLength(POOL_ITEMS));
     const from = { left: 0, top: 0, width: 88, height: 72 };
-    // Ideas fill the days in order, skipping guest days. The send ties with Day 22's idea, so it lands on Day 23.
-    const ideaOn = (n: number) => n - 1 - [...GUEST_DAYS].filter((d) => d < n).length;
-    dispatchEvent(new CustomEvent("problem-sent", { detail: { problem: "My plant keeps dying.", name: "Sam Carter", amount: 100 - ideaOn(22), from } }));
+    // Ideas fill the days in order, skipping guest and hackathon days. The send ties with Day 26's idea, so it lands on Day 27.
+    const ideaOn = (n: number) => n - 1 - [...SET_ASIDE].filter((d) => d < n).length;
+    dispatchEvent(new CustomEvent("problem-sent", { detail: { problem: "My plant keeps dying.", name: "Sam Carter", amount: 100 - ideaOn(26), from } }));
     await flushPromises();
 
     const day = (n: number) => w.find(`[data-day-slot=day-${n}] button`).attributes("aria-label");
-    expect(day(22)).toContain(`Idea ${ideaOn(22)}`);
-    expect(day(23)).toContain("My plant keeps dying");
-    expect(day(24)).toContain(`Idea ${ideaOn(24) - 1}`);
+    expect(day(26)).toContain(`Idea ${ideaOn(26)}`);
+    expect(day(27)).toContain("My plant keeps dying");
+    expect(day(28)).toContain(`Idea ${ideaOn(28) - 1}`);
     expect(day(40)).toContain(`Idea ${SLOTS - 2}`);
-    expect(animate.mock.calls.filter(([frames]) => String((frames as Keyframe[])[0].translate).endsWith("px"))).toHaveLength(40 - 24 + 1 - [...GUEST_DAYS].filter((d) => d >= 24).length);
+    expect(animate.mock.calls.filter(([frames]) => String((frames as Keyframe[])[0].translate).endsWith("px"))).toHaveLength(40 - 28 + 1 - [...SET_ASIDE].filter((d) => d >= 28).length);
 
     const ghost = () => document.querySelector("[aria-hidden=true].z-40");
     expect(ghost()?.textContent).toContain(`Idea ${SLOTS - 1}`);
