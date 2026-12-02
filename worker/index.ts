@@ -54,11 +54,12 @@ const forms: Record<string, Field[]> = {
     { name: "availability", options: weeks, multiple: true },
     newsletter,
   ],
+  // Name is optional here: some waitlists (Tick) ask for an email and nothing else.
   access: [
-    name,
+    { name: "name", max: 200 },
     email,
     { name: "firm", max: 200 },
-    { name: "app", required: true, options: ["synergy", "sous", "glisten", "poppy", "handup", "ember", "spectrum"] },
+    { name: "app", required: true, options: ["synergy", "sous", "glisten", "poppy", "handup", "ember", "spectrum", "tick"] },
     { name: "note", max: 1000 },
     newsletter,
   ],
