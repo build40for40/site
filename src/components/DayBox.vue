@@ -333,11 +333,17 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
           </template>
 
           <template v-else-if="entry.status === 'hackathon'">
-            <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linejoin="round" class="size-5.5 fill-none stroke-hackathon stroke-2">
-              <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
-            </svg>
-            <span :class="kicker">Plot twist</span>
-            <p class="m-0 font-mono text-xs text-night-muted">Hackathon at {{ hackathon?.where }}, {{ entry.date }}</p>
+            <template v-if="hackathon?.image">
+              <img :src="hackathon.image" :alt="hackathon.imageAlt ?? ''" class="absolute inset-0 size-full object-cover brightness-75 saturate-75" />
+              <div class="absolute inset-0 bg-night/35"></div>
+            </template>
+            <div class="relative flex flex-col items-center gap-1.5 rounded-lg px-4 py-3" :class="hackathon?.image && 'bg-night/80 backdrop-blur-sm'">
+              <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linejoin="round" class="size-5.5 fill-none stroke-hackathon stroke-2">
+                <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+              </svg>
+              <span :class="kicker">Plot twist</span>
+              <p class="m-0 font-mono text-xs text-night-muted">Hackathon at {{ hackathon?.where }}, {{ entry.date }}</p>
+            </div>
           </template>
 
           <template v-else-if="entry.status === 'us'">
@@ -467,7 +473,7 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
           >{{ descriptionExpanded ? "Show less" : "Read more" }}</button>
         </div>
         <template v-else-if="hackathon">
-          <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">{{ hackathon.story }}</p>
+          <p v-for="paragraph in hackathon.story" :key="paragraph" class="m-0 text-[15px] leading-snug text-night-sub text-pretty">{{ paragraph }}</p>
           <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
             <li v-for="rule in hackathon.rules" :key="rule" class="flex gap-2 text-[15px] leading-snug text-pretty">
               <span aria-hidden="true" class="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-hackathon"></span>{{ rule }}
