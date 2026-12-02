@@ -61,6 +61,15 @@ describe("access requests", () => {
     expect(sqlite.prepare("SELECT app FROM access_requests WHERE email = ?").get("mac@example.com")).toEqual({ app });
   });
 
+  test("takes a tick sign-up with just an email", async () => {
+    const { send, sqlite } = setup();
+    const response = await send("access", { email: "pat@example.com", app: "tick" });
+
+    expect(response.headers.get("Location")).toBe("https://build40for40.com/tick/#requested");
+    expect(sqlite.prepare("SELECT app FROM access_requests WHERE email = ?").get("pat@example.com")).toEqual({ app: "tick" });
+    expect(sqlite.prepare("SELECT name FROM people WHERE email = ?").get("pat@example.com")).toEqual({ name: null });
+  });
+
   test("rejects an app that isn't taking requests", async () => {
     const { send } = setup();
     const response = await send("access", { name: "Ada", email: "ada@example.com", app: "elsewhere" });
