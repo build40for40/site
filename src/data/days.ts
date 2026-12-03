@@ -29,7 +29,7 @@ export interface Short {
 }
 
 export interface ShippedIdea extends Idea {
-  buildTime: string;
+  buildTime?: string;
   appUrl: string;
   recordingUrl: string;
   postUrl?: string;
