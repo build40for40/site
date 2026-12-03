@@ -182,7 +182,7 @@ const share = computed(() => {
     case "live":
       return { label: "Share the stream", text: `We’re building “${title}” live right now on 40 for 40.`, url };
     case "shipped":
-      return { label: "Share the app", text: `“${title}” got built live in ${shippedIdea.value.buildTime} on 40 for 40. Try it.`, url };
+      return { label: "Share the app", text: `“${title}” got built live in ${shippedIdea.value.buildTime ?? "4:40:00"} on 40 for 40. Try it.`, url };
     case "wrecked":
       return { label: "Share the wreck", text: `We tried to build “${title}” live on 40 for 40 and it sank. Watch it go down.`, url };
     case "guest":
@@ -280,7 +280,7 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
             <template v-else>
               <img v-if="shippedIdea.still ?? shippedIdea.screenshot" :src="shippedIdea.still ?? shippedIdea.screenshot" alt="" class="absolute inset-0 size-full object-cover object-top opacity-35" />
               <a :href="shippedIdea.recordingUrl" target="_blank" rel="noopener" class="relative rounded-full bg-brand-lime text-brand-lime-ink hover:bg-brand-lime-hover px-5 py-3 text-[15px] font-semibold no-underline">▶ Watch the full build</a>
-              <p class="relative m-0 font-mono text-xs text-night-sub">All {{ shippedIdea.buildTime }} of it, on {{ brands[watchBrand].name }}.</p>
+              <p class="relative m-0 font-mono text-xs text-night-sub">All {{ shippedIdea.buildTime ?? "4:40:00" }} of it, on {{ brands[watchBrand].name }}.</p>
             </template>
             <div v-if="videoTabs.length > 1" class="absolute top-2.5 left-2.5 z-1 flex gap-1.5" role="group" aria-label="Video">
               <button

@@ -9,7 +9,7 @@ From 16:40 UK a day counts as shipped. Until it has an entry in `history` in `sr
 
 ## 1. Get the inputs
 
-Ask for everything below in one message, and go ahead with whatever the user has. Only the app link is required. Reuse links and media already supplied in the conversation. Do not ask for build time or block wrap-up on it; preserve an existing value or use the history schema’s default of `"4:40:00"` for a new entry.
+Ask for everything below in one message, and go ahead with whatever the user has. Only the app link is required. Reuse links and media already supplied in the conversation.
 
 | Input | Field | If missing |
 | --- | --- | --- |
@@ -55,7 +55,6 @@ Add the day to `history` in `src/data/days.ts`, in the same shape as the entries
     problem: "<the first sentence or two of the problem>",
     owner: "<owner>",
     sponsors: [{ name: "<name>", amount: <amount> }],
-    buildTime: "4:40:00",
     appUrl: "https://build40for40.com/<app>/",
     recordingUrl: "https://www.youtube.com/watch?v=<id>",
     postUrl: "<substack link>",
