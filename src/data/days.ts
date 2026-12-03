@@ -464,6 +464,18 @@ export const history: Record<number, ShippedIdea> = {
     recordingUrl: "https://www.twitch.tv/build40for40",
     shorts: [],
   },
+  24: {
+    id: "5e9c27e5-c6d8-4029-8edd-a09dbc1b47b8",
+    title: "Juggling training and nutrition",
+    problem: "Managing peak performance across the gym, tennis court, and kitchen currently feels like a chore of manual tracking and fragmented plans. I want to solve this with a completely frictionless, voice-first AI coach I can simply talk to on the fly.",
+    owner: "Aqil",
+    sponsors: [{ name: "Aqil", amount: 4 }, { name: "Anonymous", amount: 4 }],
+    buildTime: "4:40:00",
+    appUrl: "https://build40for40.com/encorexl/",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    screenshot: "/screenshots/encore40.webp",
+    shorts: [],
+  },
 };
 
 export const pad = (n: number) => String(n).padStart(2, "0");
