@@ -30,6 +30,8 @@ export interface Short {
 
 export interface ShippedIdea extends Idea {
   buildTime?: string;
+  // For an extra build that took a held Christmas day: the date it was really built, as YYYY-MM-DD. The box shows it instead of the day's own date.
+  builtOn?: string;
   appUrl: string;
   recordingUrl: string;
   postUrl?: string;
@@ -176,7 +178,7 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
     const base = {
       key: `day-${day}`,
       day,
-      date: dayDate(day),
+      date: HELD_DAYS.has(day) && history[day]?.builtOn ? ukDate(Date.parse(`${history[day].builtOn}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short" }) : dayDate(day),
       ...(guest ? { guest: guestTitle(day) } : {}),
       ...(hackathon ? { hackathon: hackathonTitle(day) } : {}),
     };
