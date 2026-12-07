@@ -476,6 +476,17 @@ export const history: Record<number, ShippedIdea> = {
     screenshot: "/screenshots/encore40.webp",
     shorts: [],
   },
+  25: {
+    id: "guest-day-25",
+    title: "Meetings Suck",
+    problem: "Meetings run long and they drift off topic. Pineapple solves that.",
+    sponsors: [],
+    buildTime: "6:40:00",
+    appUrl: "https://build40for40.com/pineapple/",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    screenshot: "/screenshots/pineapple.png",
+    shorts: [],
+  },
 };
 
 export const pad = (n: number) => String(n).padStart(2, "0");
