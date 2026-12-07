@@ -70,7 +70,8 @@ export interface PoolIdea {
 export type Phase = "before" | "live" | "after";
 
 // Each guest day and who the guest is, in a few words. The problem itself stays secret until 10:00.
-export const GUEST_ROLES: Record<number, string> = { 15: "Exited Founder", 20: "Sunbaba CEO", 25: "Brand Director" };
+// An empty role shows plain "Guest day" until we know who's coming.
+export const GUEST_ROLES: Record<number, string> = { 15: "Exited Founder", 20: "Sunbaba CEO", 25: "Brand Director", 27: "", 30: "" };
 export const GUEST_DAYS = new Set(Object.keys(GUEST_ROLES).map(Number));
 export const guestTitle = (day = 0) => (GUEST_ROLES[day] ? `Guest: ${GUEST_ROLES[day]}` : "Guest day");
 
@@ -494,6 +495,18 @@ export const history: Record<number, ShippedIdea> = {
     appUrl: "https://build40for40.com/pineapple/",
     recordingUrl: "https://www.twitch.tv/build40for40",
     screenshot: "/screenshots/pineapple.png",
+    shorts: [],
+  },
+  26: {
+    id: "3d74967b-37c1-4361-8490-e830693fd348",
+    title: "Rusty mental maths",
+    problem: "I used to be able to do quick mental maths and was pretty decent at it. Like every skill it has atrophied and now I can mostly do only the most basic calculations like when you receive a bill and have to split it 3 ways.",
+    owner: "Ben",
+    sponsors: [{ name: "Anonymous", amount: 4 }, { name: "Anonymous", amount: 4 }],
+    buildTime: "4:40:00",
+    appUrl: "https://build40for40.com/day26/",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    screenshot: "/screenshots/day26.webp",
     shorts: [],
   },
 };
