@@ -189,7 +189,9 @@ describe("the problems pool", () => {
     expect(day(26)).toContain(`Idea ${ideaOn(26)}`);
     expect(day(27)).toContain("My plant keeps dying");
     expect(day(28)).toContain(`Idea ${ideaOn(28) - 1}`);
-    expect(day(40)).toContain(`Idea ${SLOTS - 2}`);
+    const lastSlot = Math.max(...Array.from({ length: 40 }, (_, i) => i + 1).filter((d) => !SET_ASIDE.has(d)));
+    expect(day(lastSlot)).toContain(`Idea ${SLOTS - 2}`);
+    expect(day(40)).toContain("held");
     expect(animate.mock.calls.filter(([frames]) => String((frames as Keyframe[])[0].translate).endsWith("px"))).toHaveLength(40 - 28 + 1 - [...SET_ASIDE].filter((d) => d >= 28).length);
 
     const ghost = () => document.querySelector("[aria-hidden=true].z-40");
