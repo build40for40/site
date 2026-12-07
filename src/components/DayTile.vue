@@ -35,12 +35,15 @@ defineEmits<{ select: [] }>();
         v-if="status !== 'open' && status !== 'pool'"
         aria-hidden="true"
         class="absolute inset-x-0 top-0"
-        :class="[dotFor({ status, guest, hackathon }), taped({ status, guest, hackathon }) ? 'h-1.5' : 'h-[3px]']"
+        :class="[dotFor({ status, guest, hackathon }), taped({ status, guest, hackathon }) || status === 'held' ? 'h-1.5' : 'h-[3px]']"
       ></span>
       <span v-if="number" class="font-mono text-[11px] leading-none font-medium" :class="status === 'open' ? 'text-night-muted' : 'text-night-sub'">{{ pad(number) }}</span>
       <span v-if="title" class="line-clamp-2 text-xs leading-[1.15] font-semibold wrap-break-word">{{ title }}</span>
       <span v-if="sub" class="mt-auto truncate font-mono text-[11px] leading-none font-medium text-night-sub">{{ sub }}</span>
-      <svg v-if="status === 'guest'" aria-hidden="true" viewBox="0 0 24 24" class="absolute right-2 bottom-2 size-3.5 fill-none stroke-current stroke-2 opacity-70">
+      <svg v-if="status === 'held'" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" class="absolute right-2 bottom-2 size-3.5 fill-none stroke-cane stroke-[2.5]">
+        <path d="M8 21V8a4 4 0 0 1 8 0" />
+      </svg>
+      <svg v-else-if="status === 'guest'" aria-hidden="true" viewBox="0 0 24 24" class="absolute right-2 bottom-2 size-3.5 fill-none stroke-current stroke-2 opacity-70">
         <rect x="5" y="11" width="14" height="10" rx="2" />
         <path d="M8 11V7a4 4 0 0 1 8 0v4" />
       </svg>

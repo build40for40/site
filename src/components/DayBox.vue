@@ -12,6 +12,7 @@ import {
   dayStart,
   guestTitle,
   hackathonTitle,
+  heldTitle,
   mergedSponsors,
   pad,
   raised,
@@ -133,7 +134,7 @@ const upNext = computed(() => {
   if (!isShipped.value || !isTodayEntry.value) return null;
   const next = props.days[props.today];
   if (!next) return null;
-  const title = next.idea?.title ?? (next.status === "guest" ? guestTitle(next.day) : next.status === "hackathon" ? hackathonTitle(next.day) : "Up for grabs");
+  const title = next.idea?.title ?? (next.status === "guest" ? guestTitle(next.day) : next.status === "hackathon" ? hackathonTitle(next.day) : next.status === "held" ? heldTitle : "Up for grabs");
   return { title, day: next.day };
 });
 
@@ -332,6 +333,14 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
             <p class="m-0 font-mono text-xs text-night-muted">Revealed live at 10:00 UK on {{ entry.date }}</p>
           </template>
 
+          <template v-else-if="entry.status === 'held'">
+            <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" class="size-6 fill-none stroke-cane stroke-[2.5]">
+              <path d="M8 21V8a4 4 0 0 1 8 0" />
+            </svg>
+            <span :class="kicker">Candy cane</span>
+            <p class="m-0 font-mono text-xs text-night-muted">Held for Christmas week, {{ entry.date }}</p>
+          </template>
+
           <template v-else-if="entry.status === 'hackathon'">
             <template v-if="hackathon?.image">
               <img :src="hackathon.image" :alt="hackathon.imageAlt ?? ''" class="absolute inset-0 size-full object-cover brightness-75 saturate-75" />
@@ -451,8 +460,9 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
       <template v-else>
         <p v-if="entry.guest && entry.status !== 'guest'" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-guest uppercase">{{ entry.guest }}</p>
         <p v-if="entry.hackathon" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-hackathon uppercase">{{ entry.hackathon }}</p>
+        <p v-if="entry.status === 'held'" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-cane uppercase">Held</p>
         <div class="flex items-start justify-between gap-3">
-          <h2 class="m-0 min-w-0 text-[26px] leading-[1.04] font-semibold tracking-tight md:text-3xl">{{ dayPrefix }}{{ idea?.title ?? (entry.hackathon ? "Hackathon day" : guestTitle(entry.day)) }}</h2>
+          <h2 class="m-0 min-w-0 text-[26px] leading-[1.04] font-semibold tracking-tight md:text-3xl">{{ dayPrefix }}{{ idea?.title ?? (entry.status === "held" ? heldTitle : entry.hackathon ? "Hackathon day" : guestTitle(entry.day)) }}</h2>
           <!-- Narrow screens have no room for the player, so its links move up here. -->
           <div v-if="watch || share" class="flex shrink-0 items-center gap-1.5 max-[24rem]:flex-col max-[24rem]:items-end lg:hidden">
             <a v-if="watch" :href="watch" target="_blank" rel="noopener" :aria-label="`Watch on ${brands[watchBrand].name}`" class="grid size-[30px] place-items-center p-0" :class="overlayPill"
@@ -480,6 +490,10 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
             </li>
           </ul>
         </template>
+        <template v-else-if="entry.status === 'held'">
+          <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">We can’t build over Christmas, so this day is a candy cane: held back, with nothing to sponsor or submit.</p>
+          <p class="m-0 text-[15px] leading-snug text-pretty">We build extra apps on earlier days to cover it, and each one that ships takes a candy cane.</p>
+        </template>
         <template v-else>
           <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">A special guest brings their own problem and builds it with us. It stays a secret until 10:00 on {{ entry.date }}.</p>
           <p class="m-0 text-[15px] leading-snug text-pretty">Same rules as every day: 4 hours 40 minutes on the clock, live on Twitch.</p>
@@ -496,7 +510,7 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
         <video v-if="isShipped && shippedIdea.demoUrl" :src="shippedIdea.demoUrl" :poster="shippedIdea.demoPoster ?? shippedIdea.screenshot" controls playsinline preload="none" aria-label="App demo" class="aspect-video w-full rounded-md bg-player lg:hidden" />
         <a v-if="entry.status === 'guest'" href="#join" class="self-start" :class="smallLink">Suggest a guest</a>
 
-        <div v-if="!entry.hackathon" class="mt-auto flex flex-col gap-2.5 border-t border-night-line pt-3">
+        <div v-if="!entry.hackathon && entry.status !== 'held'" class="mt-auto flex flex-col gap-2.5 border-t border-night-line pt-3">
           <template v-if="backed">
             <div :class="kicker">Thank you</div>
             <p class="m-0 text-[22px] leading-tight font-semibold tracking-tight">You’re sponsor #{{ count }}.</p>

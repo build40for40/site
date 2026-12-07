@@ -44,7 +44,7 @@ export interface ShippedIdea extends Idea {
   wrecked?: boolean;
 }
 
-export type DayStatus = "shipped" | "wrecked" | "live" | "queued" | "guest" | "hackathon" | "open";
+export type DayStatus = "shipped" | "wrecked" | "live" | "queued" | "guest" | "hackathon" | "held" | "open";
 
 export interface Day {
   key: string;
@@ -105,8 +105,13 @@ export const HACKATHONS: Record<number, Hackathon> = {
 };
 export const HACKATHON_DAYS = new Set(Object.keys(HACKATHONS).map(Number));
 export const hackathonTitle = (day = 0) => (HACKATHONS[day] ? `Hackathon: ${HACKATHONS[day].name}` : "Hackathon");
-// Guest and hackathon days never take an idea from the queue.
-export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS]);
+// Christmas week (21 to 25 December) is held back as candy canes. We build extra apps on earlier days to cover it, and
+// each one that ships takes a held day from the back (40, then 39 and so on) by getting an entry in `history`.
+// Until then nobody can sponsor or submit into them.
+export const HELD_DAYS = new Set([36, 37, 38, 39, 40]);
+export const heldTitle = "Candy cane";
+// Guest, hackathon and held days never take an idea from the queue.
+export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS, ...HELD_DAYS]);
 export const DEFAULT_AMOUNT = 40;
 
 const DAY_MS = 86_400_000;
@@ -175,11 +180,13 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
       ...(guest ? { guest: guestTitle(day) } : {}),
       ...(hackathon ? { hackathon: hackathonTitle(day) } : {}),
     };
-    if (guest && !(started(day) && history[day])) {
+    if (HELD_DAYS.has(day) && !history[day]) {
+      days.push({ ...base, status: "held" });
+    } else if (guest && !(started(day) && history[day])) {
       days.push({ ...base, status: "guest", sponsors: guestSponsors[day] ?? NO_SPONSORS });
     } else if (hackathon && !(started(day) && history[day])) {
       days.push({ ...base, status: "hackathon" });
-    } else if (started(day)) {
+    } else if (started(day) || HELD_DAYS.has(day)) {
       const shipped = history[day];
       // The title in history wins over the one from D1, so a shipped day can be retitled without touching the submission.
       const idea = shipped ? { ...shipped, ...(guest ? { sponsors: guestSponsors[day] ?? NO_SPONSORS } : loaded.get(shipped.id)), title: shipped.title } : locked.get(day);
@@ -534,7 +541,7 @@ export interface Entry {
 
 export function statusLabel(entry: Entry, today: number) {
   if (entry.status === "queued") return entry.day === today ? "Up first" : raised(entry.idea!) ? "In the queue" : "Needs a sponsor";
-  return { shipped: "Shipped", wrecked: "Shipwrecked", live: "Live now", guest: "Guest day", hackathon: "Hackathon", open: "Up for grabs", pool: "In the pool", us: "Sponsor us" }[entry.status];
+  return { shipped: "Shipped", wrecked: "Shipwrecked", live: "Live now", guest: "Guest day", hackathon: "Hackathon", held: "Held", open: "Up for grabs", pool: "In the pool", us: "Sponsor us" }[entry.status];
 }
 
 export const tones: Record<EntryStatus, { dot: string; text: string; border: string; ring: string }> = {
@@ -544,6 +551,12 @@ export const tones: Record<EntryStatus, { dot: string; text: string; border: str
   queued: { dot: "bg-queued", text: "text-queued", border: "border-queued", ring: "ring-queued" },
   guest: { dot: "bg-guest", text: "text-guest", border: "border-guest", ring: "ring-guest" },
   hackathon: { dot: "bg-hackathon", text: "text-hackathon", border: "border-hackathon", ring: "ring-hackathon" },
+  held: {
+    dot: "bg-[repeating-linear-gradient(-45deg,var(--color-cane)_0_6px,#fff4ee_6px_12px)]",
+    text: "text-cane",
+    border: "border-cane",
+    ring: "ring-cane",
+  },
   open: { dot: "ring-1 ring-night-edge ring-inset", text: "text-night-sub", border: "border-night-edge", ring: "ring-night-edge" },
   pool: { dot: "ring-1 ring-queued ring-inset", text: "text-night-sub", border: "border-night-edge", ring: "ring-night-edge" },
   us: { dot: "bg-pop-blue", text: "text-pop-cyan", border: "border-pop-blue", ring: "ring-pop-blue" },
