@@ -129,3 +129,10 @@ test("Christmas week is held as candy canes, takes no problem, and an extra buil
   expect(filled.days[39]).toMatchObject({ status: "shipped", idea: { id: "extra" } });
   expect(filled.days[38].status).toBe("held");
 });
+
+test("an extra build in a held day shows the date it was built, not the Christmas date", () => {
+  const extra = { ...idea("extra", 0), buildTime: "4:40:00", appUrl: "#", recordingUrl: "#", shorts: [], builtOn: "2026-12-07" };
+  const board = buildBoard([], { 40: extra, 39: { ...extra, id: "plain", builtOn: undefined } }, Date.parse("2026-12-08T12:00:00Z"));
+  expect(board.days[39].date).toBe("Mon 7 Dec");
+  expect(board.days[38].date).toBe("Thu 24 Dec");
+});
