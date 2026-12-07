@@ -491,8 +491,7 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
           </ul>
         </template>
         <template v-else-if="entry.status === 'held'">
-          <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">We can’t build over Christmas, so this day is a candy cane: held back, with nothing to sponsor or submit.</p>
-          <p class="m-0 text-[15px] leading-snug text-pretty">We build extra apps on earlier days to cover it, and each one that ships takes a candy cane.</p>
+          <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">Throughout 40 for 40, there have been multiple ideas we’ve had to put aside for various reasons: out of scope, didn’t solve the problem perfectly, didn’t fit the form factor. The last five days are reserved for us to go back and build them.</p>
         </template>
         <template v-else>
           <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">A special guest brings their own problem and builds it with us. It stays a secret until 10:00 on {{ entry.date }}.</p>
