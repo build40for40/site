@@ -71,7 +71,7 @@ export type Phase = "before" | "live" | "after";
 
 // Each guest day and who the guest is, in a few words. The problem itself stays secret until 10:00.
 // An empty role shows plain "Guest day" until we know who's coming.
-export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "Kiran, Business Transformation Leader", 30: "", 34: "Nic, author of The Equity Estate" };
+export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "Kiran, Business Transformation Leader", 30: "Ghita, Enterprise AI Expert", 34: "Nic, author of The Equity Estate", 35: "Arnaud, General Partner at OVNI Capital" };
 export const GUEST_DAYS = new Set(Object.keys(GUEST_ROLES).map(Number));
 export const guestTitle = (day = 0) => (GUEST_ROLES[day] ? `Guest: ${GUEST_ROLES[day]}` : "Guest day");
 
