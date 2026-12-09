@@ -108,10 +108,10 @@ export const HACKATHONS: Record<number, Hackathon> = {
 };
 export const HACKATHON_DAYS = new Set(Object.keys(HACKATHONS).map(Number));
 export const hackathonTitle = (day = 0) => (HACKATHONS[day] ? `Hackathon: ${HACKATHONS[day].name}` : "Hackathon");
-// Christmas week (21 to 25 December) is held back as candy canes. We build extra apps on earlier days to cover it, and
+// Christmas week (21 to 25 December), plus Wed 16 December (Day 33), is held back as candy canes. We build extra apps on earlier days to cover it, and
 // each one that ships takes a held day from the back (40, then 39 and so on) by getting an entry in `history`.
 // Until then nobody can sponsor or submit into them.
-export const HELD_DAYS = new Set([36, 37, 38, 39, 40]);
+export const HELD_DAYS = new Set([33, 36, 37, 38, 39, 40]);
 export const heldTitle = "Candy cane";
 // Guest, hackathon and held days never take an idea from the queue.
 export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS, ...HELD_DAYS]);
