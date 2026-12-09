@@ -71,7 +71,7 @@ export type Phase = "before" | "live" | "after";
 
 // Each guest day and who the guest is, in a few words. The problem itself stays secret until 10:00.
 // An empty role shows plain "Guest day" until we know who's coming.
-export const GUEST_ROLES: Record<number, string> = { 15: "Exited Founder", 20: "Sunbaba CEO", 25: "Brand Director", 27: "", 30: "" };
+export const GUEST_ROLES: Record<number, string> = { 15: "Exited Founder", 20: "Sunbaba CEO", 25: "Brand Director", 27: "UCL PhD Admissions Director", 30: "" };
 export const GUEST_DAYS = new Set(Object.keys(GUEST_ROLES).map(Number));
 export const guestTitle = (day = 0) => (GUEST_ROLES[day] ? `Guest: ${GUEST_ROLES[day]}` : "Guest day");
 
@@ -507,6 +507,17 @@ export const history: Record<number, ShippedIdea> = {
     appUrl: "https://build40for40.com/day26/",
     recordingUrl: "https://www.twitch.tv/build40for40",
     screenshot: "/screenshots/day26.webp",
+    shorts: [],
+  },
+  27: {
+    id: "guest-day-27",
+    title: "Names slipping into blind PhD references",
+    problem: "UCL's doctoral school reviews PhD applications blind, but referees keep naming the applicant or writing about them as he or she. About 150 references a year need fixing, through a CSV, Copilot and mail merge routine that only one person knows.",
+    sponsors: [],
+    buildTime: "6:40:00",
+    appUrl: "https://build40for40.com/day27/",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    screenshot: "/screenshots/clara.webp",
     shorts: [],
   },
 };
