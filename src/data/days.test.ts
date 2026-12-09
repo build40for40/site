@@ -113,14 +113,18 @@ test("a hackathon day takes no problem, so the one that would have locked moves 
   expect(dotFor(shipped.days[21])).toContain("--color-shipped");
 });
 
-test("Christmas week and Day 33 are held as candy canes, takes no problem, and an extra build takes a held day from the back", () => {
+test("23 to 25 December and Day 33 are held as candy canes, takes no problem, and an extra build takes a held day from the back", () => {
   const funded = Array.from({ length: 40 }, (_, i) => idea(`idea-${i}`, 100 - i));
   const before = buildBoard(funded, {}, Date.parse("2026-11-05T12:00:00Z"));
-  for (const day of [33, 36, 37, 38, 39, 40]) {
+  for (const day of [33, 38, 39, 40]) {
     expect(before.days[day - 1]).toMatchObject({ status: "held" });
     expect(before.days[day - 1].idea).toBeUndefined();
   }
   expect(before.days[34].status).toBe("queued");
+  for (const day of [36, 37]) {
+    expect(before.days[day - 1]).toMatchObject({ status: "open" });
+    expect(before.days[day - 1].idea).toBeUndefined();
+  }
   expect(statusLabel(before.days[39], before.today)).toBe("Held");
   expect(dotFor(before.days[39])).toContain("--color-cane");
 

@@ -71,7 +71,7 @@ export type Phase = "before" | "live" | "after";
 
 // Each guest day and who the guest is, in a few words. The problem itself stays secret until 10:00.
 // An empty role shows plain "Guest day" until we know who's coming.
-export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "Kiran, Business Transformation Leader", 30: "" };
+export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "Kiran, Business Transformation Leader", 30: "", 34: "Nic, author of The Equity Estate" };
 export const GUEST_DAYS = new Set(Object.keys(GUEST_ROLES).map(Number));
 export const guestTitle = (day = 0) => (GUEST_ROLES[day] ? `Guest: ${GUEST_ROLES[day]}` : "Guest day");
 
@@ -108,13 +108,15 @@ export const HACKATHONS: Record<number, Hackathon> = {
 };
 export const HACKATHON_DAYS = new Set(Object.keys(HACKATHONS).map(Number));
 export const hackathonTitle = (day = 0) => (HACKATHONS[day] ? `Hackathon: ${HACKATHONS[day].name}` : "Hackathon");
-// Christmas week (21 to 25 December), plus Wed 16 December (Day 33), is held back as candy canes. We build extra apps on earlier days to cover it, and
+// Christmas week (23 to 25 December), plus Wed 16 December (Day 33), is held back as candy canes. We build extra apps on earlier days to cover it, and
 // each one that ships takes a held day from the back (40, then 39 and so on) by getting an entry in `history`.
 // Until then nobody can sponsor or submit into them.
-export const HELD_DAYS = new Set([33, 36, 37, 38, 39, 40]);
+export const HELD_DAYS = new Set([33, 38, 39, 40]);
 export const heldTitle = "Candy cane";
-// Guest, hackathon and held days never take an idea from the queue.
-export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS, ...HELD_DAYS]);
+// Days left blank on purpose: they take no idea from the queue and show as up for grabs until something ships in them.
+export const EMPTY_DAYS = new Set([36, 37]);
+// Guest, hackathon, held and empty days never take an idea from the queue.
+export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS, ...HELD_DAYS, ...EMPTY_DAYS]);
 export const DEFAULT_AMOUNT = 40;
 
 const DAY_MS = 86_400_000;
@@ -185,6 +187,8 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
     };
     if (HELD_DAYS.has(day) && !history[day]) {
       days.push({ ...base, status: "held" });
+    } else if (EMPTY_DAYS.has(day) && !(started(day) && history[day])) {
+      days.push({ ...base, status: "open" });
     } else if (guest && !(started(day) && history[day])) {
       days.push({ ...base, status: "guest", sponsors: guestSponsors[day] ?? NO_SPONSORS });
     } else if (hackathon && !(started(day) && history[day])) {
