@@ -520,6 +520,17 @@ export const history: Record<number, ShippedIdea> = {
     screenshot: "/screenshots/clara.webp",
     shorts: [],
   },
+  28: {
+    id: "guest-day-28",
+    title: "Teams stuck learning AI",
+    problem: "Small teams want to use AI but don't. Days disappear into meetings, nobody has time to learn, and the real blockers are confidence and culture, not the tools. Our guest wanted learning people actually enjoy, not another mandate. So we built a party game for four colleagues around one big screen: each player holds the cards for one ingredient of an AI build, from a prompt to a team of agents, and the better the build, the stronger the bridge that carries Clawd, Clippy and friends to their IPO at the New York Stock Exchange.",
+    sponsors: [],
+    buildTime: "6:40:00",
+    appUrl: "https://build40for40.com/day28/play/",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    screenshot: "/screenshots/day28.webp",
+    shorts: [],
+  },
 };
 
 export const pad = (n: number) => String(n).padStart(2, "0");
