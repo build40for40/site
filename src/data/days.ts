@@ -532,7 +532,7 @@ export const history: Record<number, ShippedIdea> = {
     buildTime: "6:40:00",
     appUrl: "https://build40for40.com/day28/play/",
     recordingUrl: "https://www.twitch.tv/build40for40",
-    screenshot: "/screenshots/day28.webp",
+    screenshot: "/screenshots/day28-bridge.webp",
     shorts: [],
   },
 };
