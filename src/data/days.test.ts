@@ -120,7 +120,7 @@ test("23 to 25 December and Day 33 are held as candy canes, takes no problem, an
     expect(before.days[day - 1]).toMatchObject({ status: "held" });
     expect(before.days[day - 1].idea).toBeUndefined();
   }
-  expect(before.days[34].status).toBe("queued");
+  expect(before.days[31].status).toBe("queued");
   for (const day of [36, 37]) {
     expect(before.days[day - 1]).toMatchObject({ status: "open" });
     expect(before.days[day - 1].idea).toBeUndefined();
