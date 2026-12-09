@@ -458,11 +458,11 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
       </template>
 
       <template v-else>
-        <p v-if="entry.guest && entry.status !== 'guest'" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-guest uppercase">{{ entry.guest }}</p>
+        <p v-if="entry.guest && (entry.status !== 'guest' || entry.guest !== guestTitle())" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-guest uppercase">{{ entry.guest }}</p>
         <p v-if="entry.hackathon" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-hackathon uppercase">{{ entry.hackathon }}</p>
         <p v-if="entry.status === 'held'" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-cane uppercase">Held</p>
         <div class="flex items-start justify-between gap-3">
-          <h2 class="m-0 min-w-0 text-[26px] leading-[1.04] font-semibold tracking-tight md:text-3xl">{{ dayPrefix }}{{ idea?.title ?? (entry.status === "held" ? heldTitle : entry.hackathon ? "Hackathon day" : guestTitle(entry.day)) }}</h2>
+          <h2 class="m-0 min-w-0 text-[26px] leading-[1.04] font-semibold tracking-tight md:text-3xl">{{ dayPrefix }}{{ idea?.title ?? (entry.status === "held" ? heldTitle : entry.hackathon ? "Hackathon day" : guestTitle()) }}</h2>
           <!-- Narrow screens have no room for the player, so its links move up here. -->
           <div v-if="watch || share" class="flex shrink-0 items-center gap-1.5 max-[24rem]:flex-col max-[24rem]:items-end lg:hidden">
             <a v-if="watch" :href="watch" target="_blank" rel="noopener" :aria-label="`Watch on ${brands[watchBrand].name}`" class="grid size-[30px] place-items-center p-0" :class="overlayPill"
