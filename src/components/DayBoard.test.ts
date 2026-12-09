@@ -180,19 +180,21 @@ describe("the problems pool", () => {
     const w = await board();
     await vi.waitFor(() => expect(bodies.registered).toHaveLength(POOL_ITEMS));
     const from = { left: 0, top: 0, width: 88, height: 72 };
-    // Ideas fill the days in order, skipping guest and hackathon days. The send ties with Day 28's idea, so it lands on Day 29.
+    // Ideas fill the days in order, skipping guest and hackathon days. The send ties with the idea on the first of four
+    // plain days in a row, so it lands on the next one and pushes the rest along.
     const ideaOn = (n: number) => n - 1 - [...SET_ASIDE].filter((d) => d < n).length;
-    dispatchEvent(new CustomEvent("problem-sent", { detail: { problem: "My plant keeps dying.", name: "Sam Carter", amount: 100 - ideaOn(28), from } }));
+    const at = Array.from({ length: 37 }, (_, i) => i + 1).find((d) => [d, d + 1, d + 2, d + 3].every((n) => !SET_ASIDE.has(n)))!;
+    dispatchEvent(new CustomEvent("problem-sent", { detail: { problem: "My plant keeps dying.", name: "Sam Carter", amount: 100 - ideaOn(at), from } }));
     await flushPromises();
 
     const day = (n: number) => w.find(`[data-day-slot=day-${n}] button`).attributes("aria-label");
-    expect(day(28)).toContain(`Idea ${ideaOn(28)}`);
-    expect(day(29)).toContain("My plant keeps dying");
-    expect(day(31)).toContain(`Idea ${ideaOn(31) - 1}`);
+    expect(day(at)).toContain(`Idea ${ideaOn(at)}`);
+    expect(day(at + 1)).toContain("My plant keeps dying");
+    expect(day(at + 3)).toContain(`Idea ${ideaOn(at + 3) - 1}`);
     const lastSlot = Math.max(...Array.from({ length: 40 }, (_, i) => i + 1).filter((d) => !SET_ASIDE.has(d)));
     expect(day(lastSlot)).toContain(`Idea ${SLOTS - 2}`);
     expect(day(40)).toContain("held");
-    expect(animate.mock.calls.filter(([frames]) => String((frames as Keyframe[])[0].translate).endsWith("px"))).toHaveLength(40 - 30 + 1 - [...SET_ASIDE].filter((d) => d >= 30).length);
+    expect(animate.mock.calls.filter(([frames]) => String((frames as Keyframe[])[0].translate).endsWith("px"))).toHaveLength(40 - (at + 2) + 1 - [...SET_ASIDE].filter((d) => d >= at + 2).length);
 
     const ghost = () => document.querySelector("[aria-hidden=true].z-40");
     expect(ghost()?.textContent).toContain(`Idea ${SLOTS - 1}`);
