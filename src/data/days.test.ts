@@ -81,11 +81,11 @@ test("a guest day shows as shipped once it has history, and keeps the day's own 
 test("a guest day keeps its label, and wears hazard tape only once it has run", () => {
   const shipped = { ...idea("guest-day-15", 0), buildTime: "4:40:00", appUrl: "/a-line/", recordingUrl: "#", shorts: [] };
   const before = buildBoard([], {}, Date.parse("2026-11-19T18:00:00Z"));
-  expect(before.days[14]).toMatchObject({ status: "guest", guest: "Guest: Exited Founder" });
+  expect(before.days[14]).toMatchObject({ status: "guest", guest: "Guest: Nicolas, co-founder of Poke" });
   expect(dotFor(before.days[14])).toBe(tones.guest.dot);
 
   const after = buildBoard([], { 15: shipped }, Date.parse("2026-11-20T18:00:00Z"));
-  expect(after.days[14]).toMatchObject({ status: "shipped", guest: "Guest: Exited Founder" });
+  expect(after.days[14]).toMatchObject({ status: "shipped", guest: "Guest: Nicolas, co-founder of Poke" });
   expect(dotFor(after.days[14])).toContain("--color-guest");
   expect(dotFor(after.days[14])).toContain("--color-shipped");
   expect(dotFor({ ...after.days[14], status: "wrecked" })).toContain("--color-wrecked");
