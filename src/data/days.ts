@@ -511,8 +511,8 @@ export const history: Record<number, ShippedIdea> = {
   },
   27: {
     id: "guest-day-27",
-    title: "Names slipping into blind PhD references",
-    problem: "UCL's doctoral school reviews PhD applications blind, but referees keep naming the applicant or writing about them as he or she. About 150 references a year need fixing, through a CSV, Copilot and mail merge routine that only one person knows.",
+    title: "Anonymizing PhD Candidate Applications",
+    problem: "UCL's doctoral school reviews PhD applications blind, to create a fairer application process reducing bias. However, sometimes applicant references may accidentally include revealing personal information such as gender, ethnic, or other personal information that may bias an academic adjudicator. Because they receive thousands of applications each year, UCL's administration team wanted a more efficient way to review, mark, and redact any potential biases. So we created Clara.",
     sponsors: [],
     buildTime: "6:40:00",
     appUrl: "https://build40for40.com/day27/",
