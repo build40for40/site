@@ -523,6 +523,7 @@ export const history: Record<number, ShippedIdea> = {
     recordingUrl: "https://www.twitch.tv/build40for40",
     screenshot: "/screenshots/clara.webp",
     shorts: [],
+    wrecked: true,
   },
   28: {
     id: "guest-day-28",
