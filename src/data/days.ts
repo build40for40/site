@@ -71,7 +71,7 @@ export type Phase = "before" | "live" | "after";
 
 // Each guest day and who the guest is, in a few words. The problem itself stays secret until 10:00.
 // An empty role shows plain "Guest day" until we know who's coming.
-export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "", 30: "" };
+export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "Kiran, Business Transformation Leader", 30: "" };
 export const GUEST_DAYS = new Set(Object.keys(GUEST_ROLES).map(Number));
 export const guestTitle = (day = 0) => (GUEST_ROLES[day] ? `Guest: ${GUEST_ROLES[day]}` : "Guest day");
 
@@ -522,8 +522,8 @@ export const history: Record<number, ShippedIdea> = {
   },
   28: {
     id: "guest-day-28",
-    title: "Teams stuck learning AI",
-    problem: "Small teams want to use AI but don't. Days disappear into meetings, nobody has time to learn, and the real blockers are confidence and culture, not the tools. Our guest wanted learning people actually enjoy, not another mandate. So we built a party game for four colleagues around one big screen: each player holds the cards for one ingredient of an AI build, from a prompt to a team of agents, and the better the build, the stronger the bridge that carries Clawd, Clippy and friends to their IPO at the New York Stock Exchange.",
+    title: "Help teams learn AI",
+    problem: "The C-Suite want the entire company to become AI-enabled. My teams all want to learn AI skills. Both sides want the same thing, but nobody has the time with the amount of meetings we have and knowing where to start. Even if a few team members do start to use AI, if the rest of the team isn't learning alongside them, there won't be AI adoption. Our guest Kiran wanted to create something that teams could enjoy using together, not a mandate from the top. We built a party game for four colleagues around one big screen, with each game teaching a team one core AI concept from better prompting to building MCP servers. It's all wrapped up inside a \"Lemmings\" style game, where the better the team does, the stronger the bridge for our fun AI characters (Clawd, Clippy and friends) to cross over towards their IPO at the NYSE.",
     sponsors: [],
     buildTime: "6:40:00",
     appUrl: "https://build40for40.com/day28/play/",
