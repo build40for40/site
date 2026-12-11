@@ -536,6 +536,16 @@ export const history: Record<number, ShippedIdea> = {
     screenshot: "/screenshots/day28-bridge.webp",
     shorts: [],
   },
+  30: {
+    id: "guest-day-30",
+    title: "Creators who never get round to filming",
+    problem: "Creators with 10k to 250k followers are running a side hustle on top of a day job: brand deals, shooting and editing, all without a team. The ideas are there. Knowing what to film, and remembering to actually film it, is where it falls apart, and the templates in editing apps are made by people who don't make content. So we're building an assistant director in your pocket: a phone app that turns proven short-video formats (day in the life, voice over, talking head) into a shot list, nudges you through the day to grab each clip, and stitches them into a finished video.",
+    sponsors: [],
+    buildTime: "6:40:00",
+    appUrl: "",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    shorts: [],
+  },
 };
 
 export const pad = (n: number) => String(n).padStart(2, "0");
