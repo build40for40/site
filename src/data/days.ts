@@ -546,6 +546,16 @@ export const history: Record<number, ShippedIdea> = {
     recordingUrl: "https://www.twitch.tv/build40for40",
     shorts: [],
   },
+  31: {
+    id: "guest-day-31",
+    title: "Beauty routines without the comparison spiral",
+    problem: "Wanting to look and feel good shouldn't mean getting pulled into comparison culture, shifting beauty standards or tutorials that were never made for you. We want beauty to come from empowerment, not fear, whether that means trying a new look, reframing how you see yourself, or knowing what to try before jumping to injectables. So we're starting with a mirror on the wall in your browser: a daily camera check-in and photo journal paired with a simple routine to-do list, built to course-correct over time without turning into an obsession.",
+    sponsors: [],
+    buildTime: "6:40:00",
+    appUrl: "",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    shorts: [],
+  },
 };
 
 export const pad = (n: number) => String(n).padStart(2, "0");
