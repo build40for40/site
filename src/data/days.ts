@@ -234,6 +234,7 @@ export const history: Record<number, ShippedIdea> = {
     buildTime: "4:40:00",
     appUrl: "https://build40for40.com/sidekick/",
     recordingUrl: "https://www.twitch.tv/build40for40",
+    screenshot: "/screenshots/sidekick.webp",
     still: "/stills/day-02.webp",
     shorts: [{ title: "Twitch challenged us to build a tool to make gaming more accessible for women", platform: "youtube", url: "https://www.youtube.com/shorts/nLoslaN7rog" }],
   },
