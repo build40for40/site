@@ -33,7 +33,8 @@ export interface ShippedIdea extends Idea {
   // For an extra build that took a held Christmas day: the date it was really built, as YYYY-MM-DD. The box shows it instead of the day's own date.
   builtOn?: string;
   appUrl: string;
-  recordingUrl: string;
+  // Only a candy cane day can go without one, since its app may not have been built on stream.
+  recordingUrl?: string;
   postUrl?: string;
   screenshot?: string;
   // A short product walkthrough, separate from the full build recording.
@@ -60,6 +61,8 @@ export interface Day {
   guest?: string;
   // The same for a hackathon day.
   hackathon?: string;
+  // The same for a candy cane day.
+  cane?: boolean;
 }
 
 export interface PoolIdea {
@@ -114,7 +117,7 @@ export const hackathonTitle = (day = 0) => (HACKATHONS[day] ? `Hackathon: ${HACK
 export const HELD_DAYS = new Set([33, 38, 39, 40]);
 export const heldTitle = "Candy cane";
 // Days left blank on purpose: they take no idea from the queue and show as up for grabs until something ships in them.
-export const EMPTY_DAYS = new Set([36, 37]);
+export const EMPTY_DAYS = new Set([37]);
 // Guest, hackathon, held and empty days never take an idea from the queue.
 export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS, ...HELD_DAYS, ...EMPTY_DAYS]);
 export const DEFAULT_AMOUNT = 40;
@@ -184,6 +187,7 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
       date: HELD_DAYS.has(day) && history[day]?.builtOn ? ukDate(Date.parse(`${history[day].builtOn}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short" }) : dayDate(day),
       ...(guest ? { guest: guestTitle(day) } : {}),
       ...(hackathon ? { hackathon: hackathonTitle(day) } : {}),
+      ...(HELD_DAYS.has(day) ? { cane: true } : {}),
     };
     if (HELD_DAYS.has(day) && !history[day]) {
       days.push({ ...base, status: "held" });
@@ -197,7 +201,8 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
       const shipped = history[day];
       // The title in history wins over the one from D1, so a shipped day can be retitled without touching the submission.
       const idea = shipped ? { ...shipped, ...(guest ? { sponsors: guestSponsors[day] ?? NO_SPONSORS } : loaded.get(shipped.id)), title: shipped.title } : locked.get(day);
-      const status = day === today && phase === "live" ? "live" : history[day]?.wrecked ? "wrecked" : "shipped";
+      // A candy cane day's app is already built by the time it gets its entry, so it never goes live.
+      const status = day === today && phase === "live" && !HELD_DAYS.has(day) ? "live" : history[day]?.wrecked ? "wrecked" : "shipped";
       days.push(idea ? { ...base, status, idea } : { ...base, status: "open" });
     } else if (next < ranked.length) {
       days.push({ ...base, status: "queued", idea: ranked[next++], rank: ++rank });
@@ -582,6 +587,16 @@ export const history: Record<number, ShippedIdea> = {
     screenshot: "/screenshots/day31.webp",
     shorts: [],
   },
+  33: {
+    id: "candy-cane-day-33",
+    title: "Who buzzed first?",
+    problem: "The Companion, a sci-fi fan community, runs a team quiz over a video call. They ask the fans, then teams guess what the fans said. With everyone at home, nobody can tell who buzzed first or who's on which team. So we built Fan Feud: a game show on a shared big screen, a remote for the host, and a fair buzzer on every phone.",
+    owner: "The Companion",
+    sponsors: [],
+    appUrl: "https://build40for40.com/feud/",
+    screenshot: "/screenshots/feud.webp",
+    shorts: [],
+  },
 };
 
 export const pad = (n: number) => String(n).padStart(2, "0");
@@ -625,6 +640,7 @@ export interface Entry {
   sponsors?: Sponsor[];
   guest?: string;
   hackathon?: string;
+  cane?: boolean;
 }
 
 export function statusLabel(entry: Entry, today: number) {
@@ -651,7 +667,8 @@ export const tones: Record<EntryStatus, { dot: string; text: string; border: str
 };
 
 // A guest or hackathon day that has started wears hazard tape: its own colour striped with how it went.
-const tapes: Record<"guest" | "hackathon", Partial<Record<EntryStatus, string>>> = {
+// A candy cane stays striped with white, and its red turns green once its app ships.
+const tapes: Record<"guest" | "hackathon" | "cane", Partial<Record<EntryStatus, string>>> = {
   guest: {
     shipped: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-shipped)_5px_10px)]",
     wrecked: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-wrecked)_5px_10px)]",
@@ -662,8 +679,9 @@ const tapes: Record<"guest" | "hackathon", Partial<Record<EntryStatus, string>>>
     wrecked: "bg-[repeating-linear-gradient(-45deg,var(--color-hackathon)_0_5px,var(--color-wrecked)_5px_10px)]",
     live: "bg-[repeating-linear-gradient(-45deg,var(--color-hackathon)_0_5px,var(--color-live)_5px_10px)]",
   },
+  cane: { shipped: "bg-[repeating-linear-gradient(-45deg,var(--color-shipped)_0_6px,#fff4ee_6px_12px)]" },
 };
-type Tapeable = Pick<Entry, "status" | "guest" | "hackathon">;
-const tapeFor = (entry: Tapeable) => (entry.guest ? tapes.guest : entry.hackathon ? tapes.hackathon : undefined)?.[entry.status];
+type Tapeable = Pick<Entry, "status" | "guest" | "hackathon" | "cane">;
+const tapeFor = (entry: Tapeable) => (entry.guest ? tapes.guest : entry.hackathon ? tapes.hackathon : entry.cane ? tapes.cane : undefined)?.[entry.status];
 export const taped = (entry: Tapeable) => Boolean(tapeFor(entry));
 export const dotFor = (entry: Tapeable) => tapeFor(entry) ?? tones[entry.status].dot;

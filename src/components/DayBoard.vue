@@ -103,6 +103,12 @@ const kicker = computed(() => {
   if (phase === "live" && hackathon) {
     return { tone: "text-hackathon", dot: "bg-hackathon motion-safe:animate-pulse", text: `Plot twist · Hackathon at ${hackathon.where}` };
   }
+  // A candy cane day has no build on stream, so it skips the clock.
+  const day = board.value.days[today - 1];
+  if (phase !== "before" && today < TOTAL_DAYS && day?.cane) {
+    const shipped = day.status === "shipped";
+    return { tone: "text-night-muted", dot: shipped ? "bg-shipped" : "bg-cane", text: `Day ${today} ${shipped ? "shipped" : "is a candy cane"} · Up next 10:00 UK, ${dayDate(today + 1)}` };
+  }
   if (phase === "live") {
     const left = countdown(dayStart(today) + BUILD_MS - now.value);
     return { tone: "text-live", dot: "bg-live motion-safe:animate-pulse", text: `Live now · ${left} left` };
@@ -507,7 +513,7 @@ function credit({ key, day, status, idea: entryIdea }: Entry, sponsor: Sponsor) 
 const tileLabel = (e: Entry) => {
   const head = e.day ? `Day ${e.day}, ${e.date}` : "In the pool";
   const title = e.status === "guest" || e.status === "hackathon" || e.status === "held" || e.status === "open" ? "" : `: ${e.idea?.title}`;
-  const guest = e.guest && e.status !== "guest" ? `, ${e.guest}` : e.hackathon ? `, ${e.hackathon}` : "";
+  const guest = e.guest && e.status !== "guest" ? `, ${e.guest}` : e.hackathon ? `, ${e.hackathon}` : e.cane ? `, ${heldTitle.toLowerCase()}` : "";
   const sum = e.status === "queued" || e.status === "pool" ? `, ${money(raised(e.idea!))}` : "";
   return `${head}, ${statusLabel(e, board.value.today).toLowerCase()}${guest}${title}${sum}`;
 };
@@ -755,6 +761,7 @@ const tileSub = (e: Entry) => {
             :title="d.status === 'guest' ? guestTitle(d.day) : d.status === 'hackathon' ? hackathonTitle(d.day) : d.status === 'held' ? heldTitle : d.idea?.title"
             :guest="d.guest"
             :hackathon="d.hackathon"
+            :cane="d.cane"
             :sub="tileSub(d)"
             @select="select(d.key)"
           />

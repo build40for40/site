@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildBoard, dotFor, mergedSponsors, sponsorCount, statusLabel, tones, type Idea } from "./days";
+import { buildBoard, dotFor, mergedSponsors, sponsorCount, statusLabel, taped, tones, type Idea } from "./days";
 
 const idea = (id: string, amount: number): Idea => ({ id, title: id, problem: id, sponsors: amount ? [{ name: "Anonymous", amount }] : [] });
 const beforeDayOne = Date.parse("2026-10-29T12:00:00Z");
@@ -121,10 +121,9 @@ test("23 to 25 December and Day 33 are held as candy canes, takes no problem, an
     expect(before.days[day - 1].idea).toBeUndefined();
   }
   expect(before.days[31].status).toBe("queued");
-  for (const day of [36, 37]) {
-    expect(before.days[day - 1]).toMatchObject({ status: "open" });
-    expect(before.days[day - 1].idea).toBeUndefined();
-  }
+  expect(before.days[35].status).toBe("queued");
+  expect(before.days[36]).toMatchObject({ status: "open" });
+  expect(before.days[36].idea).toBeUndefined();
   expect(statusLabel(before.days[39], before.today)).toBe("Held");
   expect(dotFor(before.days[39])).toContain("--color-cane");
 
@@ -132,6 +131,22 @@ test("23 to 25 December and Day 33 are held as candy canes, takes no problem, an
   const filled = buildBoard(funded, { 40: extra }, Date.parse("2026-11-05T12:00:00Z"));
   expect(filled.days[39]).toMatchObject({ status: "shipped", idea: { id: "extra" } });
   expect(filled.days[38].status).toBe("held");
+  expect(dotFor(filled.days[39])).toContain("--color-shipped");
+  expect(dotFor(filled.days[39])).not.toContain("--color-cane");
+  expect(taped(filled.days[39])).toBe(true);
+});
+
+test("a candy cane day with its app in is shipped while the clock runs, not live", () => {
+  const extra = { ...idea("extra", 0), appUrl: "#", shorts: [] };
+  const board = buildBoard([], { 33: extra }, Date.parse("2026-12-16T12:00:00Z"));
+  expect(board).toMatchObject({ today: 33, phase: "live" });
+  expect(board.days[32]).toMatchObject({ status: "shipped", cane: true });
+});
+
+test("Day 36 takes the top funded idea once the days before it are set", () => {
+  const history = Object.fromEntries(Array.from({ length: 33 }, (_, i) => [i + 1, { ...idea(`done-${i + 1}`, 0), appUrl: "#", shorts: [] }]));
+  const board = buildBoard([idea("second", 4), idea("top", 30)], history, Date.parse("2026-12-16T18:00:00Z"));
+  expect(board.days[35]).toMatchObject({ status: "queued", rank: 1, idea: { id: "top" } });
 });
 
 test("an extra build in a held day shows the date it was built, not the Christmas date", () => {

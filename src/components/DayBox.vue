@@ -96,12 +96,14 @@ const isWrecked = computed(() => props.entry.status === "wrecked");
 // A shipwrecked day lays out like a shipped one: it still has a recording, shorts and a write-up.
 const isShipped = computed(() => props.entry.status === "shipped" || isWrecked.value);
 const liveStyle = computed(() => isLive.value || isNext.value || isShipped.value);
-const watch = computed(() => (isLive.value ? links.twitch : isShipped.value ? shippedIdea.value.recordingUrl : null));
+// A candy cane app may not have been built on stream, so without a recording its box shows the app instead.
+const recorded = computed(() => !props.entry.cane || !!(idea.value as ShippedIdea | undefined)?.recordingUrl);
+const watch = computed(() => (isLive.value ? links.twitch : isShipped.value && recorded.value ? shippedIdea.value.recordingUrl! : null));
 const watchBrand = computed(() => (watch.value?.includes("youtube.com") ? "youtube" : "twitch"));
 const hasShorts = computed(() => !!shippedIdea.value?.shorts?.length);
 const videoTabs = computed(() => [
   ...(shippedIdea.value.demoUrl ? [["demo", "Demo"]] : []),
-  ["recording", "Full build"],
+  ...(recorded.value ? [["recording", "Full build"]] : []),
   ...(hasShorts.value ? [["shorts", "Shorts"]] : []),
 ]);
 const view = computed(() => videoTabs.value.some(([value]) => value === video.value) ? video.value : hasShorts.value ? "shorts" : "recording");
@@ -183,6 +185,7 @@ const share = computed(() => {
     case "live":
       return { label: "Share the stream", text: `We’re building “${title}” live right now on 40 for 40.`, url };
     case "shipped":
+      if (!recorded.value) return { label: "Share the app", text: `“${title}” is a candy cane day on 40 for 40: an extra app we went back and built. Try it.`, url };
       return { label: "Share the app", text: `“${title}” got built live in ${shippedIdea.value.buildTime ?? "4:40:00"} on 40 for 40. Try it.`, url };
     case "wrecked":
       return { label: "Share the wreck", text: `We tried to build “${title}” live on 40 for 40 and it sank. Watch it go down.`, url };
@@ -278,6 +281,9 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
               </a>
               </template>
             </div>
+            <a v-else-if="!recorded" :href="shippedIdea.appUrl" target="_blank" rel="noopener" class="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-lime">
+              <img :src="shippedIdea.screenshot" alt="Open the app" class="size-full object-contain" />
+            </a>
             <template v-else>
               <img v-if="shippedIdea.screenshot ?? shippedIdea.still" :src="shippedIdea.screenshot ?? shippedIdea.still" alt="" class="absolute inset-0 size-full object-cover object-top opacity-35" />
               <a :href="shippedIdea.recordingUrl" target="_blank" rel="noopener" class="relative rounded-full bg-brand-lime text-brand-lime-ink hover:bg-brand-lime-hover px-5 py-3 text-[15px] font-semibold no-underline">▶ Watch the full build</a>
@@ -461,6 +467,7 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
         <p v-if="entry.guest && (entry.status !== 'guest' || entry.guest !== guestTitle())" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-guest uppercase">{{ entry.guest }}</p>
         <p v-if="entry.hackathon" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-hackathon uppercase">{{ entry.hackathon }}</p>
         <p v-if="entry.status === 'held'" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-cane uppercase">Held</p>
+        <p v-else-if="entry.cane" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-shipped uppercase">{{ heldTitle }}</p>
         <div class="flex items-start justify-between gap-3">
           <h2 class="m-0 min-w-0 text-[26px] leading-[1.04] font-semibold tracking-tight md:text-3xl">{{ dayPrefix }}{{ idea?.title ?? (entry.status === "held" ? heldTitle : entry.hackathon ? "Hackathon day" : guestTitle()) }}</h2>
           <!-- Narrow screens have no room for the player, so its links move up here. -->
@@ -509,7 +516,7 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
         <video v-if="isShipped && shippedIdea.demoUrl" :src="shippedIdea.demoUrl" :poster="shippedIdea.demoPoster ?? shippedIdea.screenshot" controls playsinline preload="none" aria-label="App demo" class="aspect-video w-full rounded-md bg-player lg:hidden" />
         <a v-if="entry.status === 'guest'" href="#join" class="self-start" :class="smallLink">Suggest a guest</a>
 
-        <div v-if="!entry.hackathon && entry.status !== 'held'" class="mt-auto flex flex-col gap-2.5 border-t border-night-line pt-3">
+        <div v-if="!entry.hackathon && !entry.cane" class="mt-auto flex flex-col gap-2.5 border-t border-night-line pt-3">
           <template v-if="backed">
             <div :class="kicker">Thank you</div>
             <p class="m-0 text-[22px] leading-tight font-semibold tracking-tight">You’re sponsor #{{ count }}.</p>
