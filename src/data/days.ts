@@ -600,8 +600,8 @@ export const history: Record<number, ShippedIdea> = {
   },
   34: {
     id: "guest-day-34",
-    title: "Life needs more terrible puns",
-    problem: "Everyday writing is all business, and a good laugh is what pulls you out of tunnel vision. AI is brilliant at spotting patterns, and puns are patterns too, but the best one depends on who's talking and what's going on. So we're building Pundora, a pun engine on your phone: share in a WhatsApp chat, Slack thread, meeting notes or email chain, and get back a Spotify Wrapped style story of punny takeaways, infographics and the funniest moments, ready to send back to the group. Today we start with the minimal viable pun: one paragraph in, one pun out. Puns are a shameful secret best kept in a box. We're opening it.",
+    title: "The best bits of your group chat scroll away",
+    problem: "A group chat holds a year of in-jokes, near misses and plans that never happened, then it all scrolls away. So we're building Wrapsody. Share a WhatsApp chat in and it comes back as a story, Spotify Wrapped style: daft numbers, real quotes, and who still hasn't brought the bread. Then you send it back to the group that wrote it. It started the morning as a pun engine called Pundora, so one or two puns got through. You said it. We wrapped it.",
     sponsors: [],
     buildTime: "6:40:00",
     appUrl: "",
