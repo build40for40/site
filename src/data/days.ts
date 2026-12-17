@@ -598,6 +598,16 @@ export const history: Record<number, ShippedIdea> = {
     screenshot: "/screenshots/feud.webp",
     shorts: [],
   },
+  34: {
+    id: "guest-day-34",
+    title: "Life needs more terrible puns",
+    problem: "Everyday writing is all business, and a good laugh is what pulls you out of tunnel vision. AI is brilliant at spotting patterns, and puns are patterns too, but the best one depends on who's talking and what's going on. So we're building Pundora, a pun engine on your phone: share in a WhatsApp chat, Slack thread, meeting notes or email chain, and get back a Spotify Wrapped style story of punny takeaways, infographics and the funniest moments, ready to send back to the group. Today we start with the minimal viable pun: one paragraph in, one pun out. Puns are a shameful secret best kept in a box. We're opening it.",
+    sponsors: [],
+    buildTime: "6:40:00",
+    appUrl: "",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    shorts: [],
+  },
 };
 
 export const pad = (n: number) => String(n).padStart(2, "0");
