@@ -96,8 +96,8 @@ const isWrecked = computed(() => props.entry.status === "wrecked");
 // A shipwrecked day lays out like a shipped one: it still has a recording, shorts and a write-up.
 const isShipped = computed(() => props.entry.status === "shipped" || isWrecked.value);
 const liveStyle = computed(() => isLive.value || isNext.value || isShipped.value);
-// A candy cane app may not have been built on stream, so without a recording its box shows the app instead.
-const recorded = computed(() => !props.entry.cane || !!(idea.value as ShippedIdea | undefined)?.recordingUrl);
+// A candy cane or early app may not have had its own stream, so without a recording its box shows the app instead.
+const recorded = computed(() => !(props.entry.cane || props.entry.early) || !!(idea.value as ShippedIdea | undefined)?.recordingUrl);
 const watch = computed(() => (isLive.value ? links.twitch : isShipped.value && recorded.value ? shippedIdea.value.recordingUrl! : null));
 const watchBrand = computed(() => (watch.value?.includes("youtube.com") ? "youtube" : "twitch"));
 const hasShorts = computed(() => !!shippedIdea.value?.shorts?.length);
@@ -185,6 +185,7 @@ const share = computed(() => {
     case "live":
       return { label: "Share the stream", text: `We’re building “${title}” live right now on 40 for 40.`, url };
     case "shipped":
+      if (!recorded.value && props.entry.early) return { label: "Share the app", text: `“${title}” shipped on 40 for 40 before its day even came round. Try it.`, url };
       if (!recorded.value) return { label: "Share the app", text: `“${title}” is a candy cane day on 40 for 40: an extra app we went back and built. Try it.`, url };
       return { label: "Share the app", text: `“${title}” got built live in ${shippedIdea.value.buildTime ?? "4:40:00"} on 40 for 40. Try it.`, url };
     case "wrecked":
