@@ -30,10 +30,11 @@ export interface Short {
 
 export interface ShippedIdea extends Idea {
   buildTime?: string;
-  // For an extra build that took a held Christmas day: the date it was really built, as YYYY-MM-DD. The box shows it instead of the day's own date.
+  // For an extra build that took a later day: the date it was really built, as YYYY-MM-DD. The box shows it instead of the day's own date,
+  // and the day counts as shipped straight away rather than waiting for its turn.
   builtOn?: string;
   appUrl: string;
-  // Only a candy cane day can go without one, since its app may not have been built on stream.
+  // Only a candy cane or early day can go without one, since its app may not have had a stream of its own.
   recordingUrl?: string;
   postUrl?: string;
   screenshot?: string;
@@ -63,6 +64,8 @@ export interface Day {
   hackathon?: string;
   // The same for a candy cane day.
   cane?: boolean;
+  // Set when the app shipped before the day came round, so it never goes live.
+  early?: boolean;
 }
 
 export interface PoolIdea {
@@ -74,7 +77,7 @@ export type Phase = "before" | "live" | "after";
 
 // Each guest day and who the guest is, in a few words. The problem itself stays secret until 10:00.
 // An empty role shows plain "Guest day" until we know who's coming.
-export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "Kiran, Business Transformation Leader", 30: "Ghita, Enterprise AI Expert", 31: "", 34: "Nic, author of The Equity Estate", 35: "Arnaud, General Partner at OVNI Capital" };
+export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "Kiran, Business Transformation Leader", 30: "Ghita, Enterprise AI Expert", 31: "", 34: "Nic, author of The Equity Estate", 35: "Arnaud, General Partner at OVNI Capital", 36: "Nic, author of The Equity Estate" };
 export const GUEST_DAYS = new Set(Object.keys(GUEST_ROLES).map(Number));
 export const guestTitle = (day = 0) => (GUEST_ROLES[day] ? `Guest: ${GUEST_ROLES[day]}` : "Guest day");
 
@@ -117,7 +120,7 @@ export const hackathonTitle = (day = 0) => (HACKATHONS[day] ? `Hackathon: ${HACK
 export const HELD_DAYS = new Set([33, 38, 39, 40]);
 export const heldTitle = "Candy cane";
 // Days left blank on purpose: they take no idea from the queue and show as up for grabs until something ships in them.
-export const EMPTY_DAYS = new Set([37]);
+export const EMPTY_DAYS = new Set<number>();
 // Guest, hackathon, held and empty days never take an idea from the queue.
 export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS, ...HELD_DAYS, ...EMPTY_DAYS]);
 export const DEFAULT_AMOUNT = 40;
@@ -181,28 +184,31 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
   for (let day = 1; day <= TOTAL_DAYS; day++) {
     const guest = GUEST_DAYS.has(day);
     const hackathon = HACKATHON_DAYS.has(day);
+    const early = Boolean(history[day]?.builtOn);
+    const done = Boolean(history[day]) && (started(day) || early);
     const base = {
       key: `day-${day}`,
       day,
-      date: HELD_DAYS.has(day) && history[day]?.builtOn ? ukDate(Date.parse(`${history[day].builtOn}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short" }) : dayDate(day),
+      date: history[day]?.builtOn ? ukDate(Date.parse(`${history[day].builtOn}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short" }) : dayDate(day),
       ...(guest ? { guest: guestTitle(day) } : {}),
       ...(hackathon ? { hackathon: hackathonTitle(day) } : {}),
       ...(HELD_DAYS.has(day) ? { cane: true } : {}),
+      ...(early ? { early } : {}),
     };
     if (HELD_DAYS.has(day) && !history[day]) {
       days.push({ ...base, status: "held" });
-    } else if (EMPTY_DAYS.has(day) && !(started(day) && history[day])) {
+    } else if (EMPTY_DAYS.has(day) && !done) {
       days.push({ ...base, status: "open" });
-    } else if (guest && !(started(day) && history[day])) {
+    } else if (guest && !done) {
       days.push({ ...base, status: "guest", sponsors: guestSponsors[day] ?? NO_SPONSORS });
-    } else if (hackathon && !(started(day) && history[day])) {
+    } else if (hackathon && !done) {
       days.push({ ...base, status: "hackathon" });
-    } else if (started(day) || HELD_DAYS.has(day)) {
+    } else if (started(day) || done || HELD_DAYS.has(day)) {
       const shipped = history[day];
       // The title in history wins over the one from D1, so a shipped day can be retitled without touching the submission.
       const idea = shipped ? { ...shipped, ...(guest ? { sponsors: guestSponsors[day] ?? NO_SPONSORS } : loaded.get(shipped.id)), title: shipped.title } : locked.get(day);
-      // A candy cane day's app is already built by the time it gets its entry, so it never goes live.
-      const status = day === today && phase === "live" && !HELD_DAYS.has(day) ? "live" : history[day]?.wrecked ? "wrecked" : "shipped";
+      // A candy cane or early day's app is already built by the time it gets its entry, so it never goes live.
+      const status = day === today && phase === "live" && !HELD_DAYS.has(day) && !early ? "live" : history[day]?.wrecked ? "wrecked" : "shipped";
       days.push(idea ? { ...base, status, idea } : { ...base, status: "open" });
     } else if (next < ranked.length) {
       days.push({ ...base, status: "queued", idea: ranked[next++], rank: ++rank });
@@ -608,6 +614,16 @@ export const history: Record<number, ShippedIdea> = {
     recordingUrl: "https://www.twitch.tv/build40for40",
     shorts: [],
   },
+  36: {
+    id: "guest-day-36",
+    title: "Meetings take hours. Puns take minutes.",
+    problem: "Most meetings are forgotten by lunchtime, and half the room was only nodding. A pun fixes both. It's the bit everyone repeats afterwards, and you can't make a good one unless you heard what was said and got what it meant. A groan is proof that somebody was listening. So we built Pundora, a box that sits in on your meeting, listens, and bursts open when it's got one. At the end you get the notes, a pep talk and one last pun to go home with. You said it. We made it punderful.",
+    sponsors: [],
+    builtOn: "2026-12-17",
+    appUrl: "https://pundora.com/",
+    screenshot: "/screenshots/pundora.webp",
+    shorts: [],
+  },
 };
 
 export const pad = (n: number) => String(n).padStart(2, "0");
@@ -652,6 +668,7 @@ export interface Entry {
   guest?: string;
   hackathon?: string;
   cane?: boolean;
+  early?: boolean;
 }
 
 export function statusLabel(entry: Entry, today: number) {

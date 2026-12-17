@@ -80,10 +80,14 @@ function sendToDays(event: Event) {
 }
 const board = computed(() => buildBoard(submitted.value, history.value, now.value, guestSponsors.value));
 const pool = computed<Entry[]>(() => board.value.pool.map(({ key, idea }) => ({ key, idea, status: "pool" })));
+// The next day with anything left to do, skipping any whose app shipped early.
+const upcomingDay = computed(() => {
+  const { today, phase, days } = board.value;
+  return days.find((d) => d.day >= (phase === "before" ? today : today + 1) && !d.early)?.day;
+});
 const nextDay = computed(() => {
   const { today, phase } = board.value;
-  if (phase === "before") return today;
-  return phase === "after" && today < TOTAL_DAYS ? today + 1 : undefined;
+  return phase === "live" && board.value.days[today - 1].status === "live" ? undefined : upcomingDay.value;
 });
 // The disco ball in the pool, for sponsoring the whole thing rather than one idea.
 const us = ref<Idea>({ id: "us", title: sponsorUs.title, problem: sponsorUs.tagline, sponsors: [] });
@@ -103,25 +107,26 @@ const kicker = computed(() => {
   if (phase === "live" && hackathon) {
     return { tone: "text-hackathon", dot: "bg-hackathon motion-safe:animate-pulse", text: `Plot twist · Hackathon at ${hackathon.where}` };
   }
-  // A candy cane day has no build on stream, so it skips the clock.
+  const next = upcomingDay.value ? ` · Up next 10:00 UK, ${dayDate(upcomingDay.value)}` : "";
+  // A candy cane or early day has no build on stream, so it skips the clock.
   const day = board.value.days[today - 1];
-  if (phase !== "before" && today < TOTAL_DAYS && day?.cane) {
+  if (phase !== "before" && today < TOTAL_DAYS && (day?.cane || day?.early)) {
     const shipped = day.status === "shipped";
-    return { tone: "text-night-muted", dot: shipped ? "bg-shipped" : "bg-cane", text: `Day ${today} ${shipped ? "shipped" : "is a candy cane"} · Up next 10:00 UK, ${dayDate(today + 1)}` };
+    return { tone: "text-night-muted", dot: shipped ? "bg-shipped" : "bg-cane", text: `Day ${today} ${shipped ? "shipped" : "is a candy cane"}${next}` };
   }
   if (phase === "live") {
     const left = countdown(dayStart(today) + BUILD_MS - now.value);
     return { tone: "text-live", dot: "bg-live motion-safe:animate-pulse", text: `Live now · ${left} left` };
   }
   if (phase === "before") {
-    return { tone: "text-night-muted", dot: "bg-queued", text: `Up next · 10:00 UK${isToday ? "" : `, ${dayDate(today)}`}` };
+    return { tone: "text-night-muted", dot: "bg-queued", text: `Up next · 10:00 UK${isToday && upcomingDay.value === today ? "" : `, ${dayDate(upcomingDay.value ?? today)}`}` };
   }
   if (today < TOTAL_DAYS && hackathon) {
-    return { tone: "text-night-muted", dot: "bg-hackathon", text: `Day ${today} was a hackathon · Up next 10:00 UK, ${dayDate(today + 1)}` };
+    return { tone: "text-night-muted", dot: "bg-hackathon", text: `Day ${today} was a hackathon${next}` };
   }
   if (today < TOTAL_DAYS) {
     const sank = board.value.days[today - 1].status === "wrecked";
-    return { tone: "text-night-muted", dot: sank ? "bg-wrecked" : "bg-shipped", text: `Day ${today} ${sank ? "shipwrecked" : "shipped"} · Up next 10:00 UK, ${dayDate(today + 1)}` };
+    return { tone: "text-night-muted", dot: sank ? "bg-wrecked" : "bg-shipped", text: `Day ${today} ${sank ? "shipwrecked" : "shipped"}${next}` };
   }
   return { tone: "text-night-muted", dot: "bg-shipped", text: "That’s 40. What a ride." };
 });

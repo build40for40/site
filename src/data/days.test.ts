@@ -121,9 +121,7 @@ test("23 to 25 December and Day 33 are held as candy canes, takes no problem, an
     expect(before.days[day - 1].idea).toBeUndefined();
   }
   expect(before.days[31].status).toBe("queued");
-  expect(before.days[35].status).toBe("queued");
-  expect(before.days[36]).toMatchObject({ status: "open" });
-  expect(before.days[36].idea).toBeUndefined();
+  expect(before.days[36].status).toBe("queued");
   expect(statusLabel(before.days[39], before.today)).toBe("Held");
   expect(dotFor(before.days[39])).toContain("--color-cane");
 
@@ -143,10 +141,10 @@ test("a candy cane day with its app in is shipped while the clock runs, not live
   expect(board.days[32]).toMatchObject({ status: "shipped", cane: true });
 });
 
-test("Day 36 takes the top funded idea once the days before it are set", () => {
+test("Day 37 takes the top funded idea once the days before it are set", () => {
   const history = Object.fromEntries(Array.from({ length: 33 }, (_, i) => [i + 1, { ...idea(`done-${i + 1}`, 0), appUrl: "#", shorts: [] }]));
   const board = buildBoard([idea("second", 4), idea("top", 30)], history, Date.parse("2026-12-16T18:00:00Z"));
-  expect(board.days[35]).toMatchObject({ status: "queued", rank: 1, idea: { id: "top" } });
+  expect(board.days[36]).toMatchObject({ status: "queued", rank: 1, idea: { id: "top" } });
 });
 
 test("an extra build in a held day shows the date it was built, not the Christmas date", () => {
@@ -154,4 +152,13 @@ test("an extra build in a held day shows the date it was built, not the Christma
   const board = buildBoard([], { 40: extra, 39: { ...extra, id: "plain", builtOn: undefined } }, Date.parse("2026-12-08T12:00:00Z"));
   expect(board.days[39].date).toBe("Mon 7 Dec");
   expect(board.days[38].date).toBe("Thu 24 Dec");
+});
+
+test("a guest day built early is shipped before it comes round, never goes live, and shows the date it was built", () => {
+  const early = { ...idea("early", 0), appUrl: "#", shorts: [], builtOn: "2026-12-17" };
+  for (const now of ["2026-12-17T20:00:00Z", "2026-12-21T12:00:00Z", "2026-12-22T20:00:00Z"]) {
+    const board = buildBoard([], { 36: early }, Date.parse(now));
+    expect(board.days[35]).toMatchObject({ status: "shipped", early: true, date: "Thu 17 Dec", guest: "Guest: Nic, author of The Equity Estate" });
+    expect(dotFor(board.days[35])).toContain("--color-guest");
+  }
 });
