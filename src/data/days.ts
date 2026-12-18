@@ -614,6 +614,16 @@ export const history: Record<number, ShippedIdea> = {
     recordingUrl: "https://www.twitch.tv/build40for40",
     shorts: [],
   },
+  35: {
+    id: "guest-day-35",
+    title: "Great podcasts that nobody hears",
+    problem: "A VC fund makes a whole network of podcasts with great guests and better conversations, then the episodes mostly sit there. The files live in five different places, posting happens when somebody remembers, and the best clips get one outing before they're forgotten. Distribution is most of the game, and the top 10% of what you've already made is worth sweating far harder than the next new thing. So we're building a brain for your content: one place that knows everything you've made and where it's been, plus the people who'd happily shout about it. Today we build the brain, and the agents that do the shouting come next.",
+    sponsors: [],
+    buildTime: "6:40:00",
+    appUrl: "",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    shorts: [],
+  },
   36: {
     id: "guest-day-36",
     title: "Meetings take hours. Puns take minutes.",
