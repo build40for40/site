@@ -38,6 +38,15 @@ export const sponsorUs = {
   still: "/sponsor-us/still.webp",
 };
 
+// Companies that helped with something other than money, thanked under "With help from" at the bottom of the home page.
+export const helpers = [
+  { name: "LocalGlobe", gave: "office space", url: "https://localglobe.vc" },
+  { name: "Dealroom.co", gave: "full API access", url: "https://dealroom.co" },
+  { name: "Anthropic", gave: "API tokens", url: "https://www.anthropic.com" },
+  { name: "OpenAI", gave: "API tokens", url: "https://openai.com" },
+  { name: "Superthread", gave: "Pro accounts", url: "https://superthread.com" },
+];
+
 export const backings = ["share", "sponsor"] as const;
 
 export const SPONSOR_AMOUNTS = [4, 40, 80, 140, 4_040, 400_040];

@@ -1,6 +1,7 @@
 ---
 import Backers from "./Backers.vue";
 import { GUEST_ROLES } from "../data/days";
+import { helpers } from "../data/site";
 
 // Each guest once, in the order they came, under their latest title. A role reads "Name, title". Nicolas on Day 15 is
 // Nic, so he's listed once with his latest project.
@@ -18,6 +19,14 @@ const label = "m-0 font-mono text-[10px] font-medium tracking-wider text-night-m
     <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-1.5 p-0 font-mono text-sm leading-relaxed md:text-base">
       {guests.map(({ name, title }) => (
         <li><span class="text-night-text">{name}</span>{title && <span class="text-night-sub">, {title}</span>}</li>
+      ))}
+    </ul>
+  </section>
+  <section aria-labelledby="helpers-title" class="flex flex-col gap-2">
+    <h2 id="helpers-title" class={label}>With help from</h2>
+    <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-1.5 p-0 font-mono text-sm leading-relaxed md:text-base">
+      {helpers.map(({ name, gave, url }) => (
+        <li><a href={url} target="_blank" rel="noopener" class="text-night-text underline underline-offset-3 hover:text-brand-lime">{name}</a><span class="text-night-sub">, {gave}</span></li>
       ))}
     </ul>
   </section>
