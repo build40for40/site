@@ -579,6 +579,7 @@ export const history: Record<number, ShippedIdea> = {
     sponsors: [{ name: "Shahnawaz", amount: 100 }],
     appUrl: "https://build40for40.com/pearl/",
     recordingUrl: "https://www.twitch.tv/build40for40",
+    screenshot: "/screenshots/pearl.jpg",
     shorts: [],
   },
   33: {
@@ -598,8 +599,9 @@ export const history: Record<number, ShippedIdea> = {
     problem: "A group chat holds a year of in-jokes, near misses and plans that never happened, then it all scrolls away. So we're building Wrapsody. Share a WhatsApp chat in and it comes back as a story, Spotify Wrapped style: daft numbers, real quotes, and who still hasn't brought the bread. Then you send it back to the group that wrote it. It started the morning as a pun engine called Pundora, so one or two puns got through. You said it. We wrapped it.",
     sponsors: [],
     buildTime: "6:40:00",
-    appUrl: "",
+    appUrl: "https://wrapsody.lol/",
     recordingUrl: "https://www.twitch.tv/build40for40",
+    screenshot: "/screenshots/wrapsody.jpg",
     shorts: [],
   },
   35: {
@@ -608,8 +610,9 @@ export const history: Record<number, ShippedIdea> = {
     problem: "A VC fund makes a whole network of podcasts with great guests and better conversations, then the episodes mostly sit there. The files live in five different places, posting happens when somebody remembers, and the best clips get one outing before they're forgotten. Distribution is most of the game, and the top 10% of what you've already made is worth sweating far harder than the next new thing. So we're building a brain for your content: one place that knows everything you've made and where it's been, plus the people who'd happily shout about it. Today we build the brain, and the agents that do the shouting come next.",
     sponsors: [],
     buildTime: "6:40:00",
-    appUrl: "",
+    appUrl: "https://build40for40.com/day35/",
     recordingUrl: "https://www.twitch.tv/build40for40",
+    screenshot: "/screenshots/day35.jpg",
     shorts: [],
   },
   36: {
