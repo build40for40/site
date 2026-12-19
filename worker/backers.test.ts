@@ -13,6 +13,7 @@ test("lists every name a payment was credited as, alphabetically and once each, 
     [5, problem, null, null, "quiet@example.com"],
     [6, null, 28, "Anonymous", "quiet@example.com"],
     [7, problem, null, null, null],
+    [8, problem, null, "Samira Test", "tester@example.com"],
   ] as const) sqlite.prepare("INSERT INTO payments (id, problem_id, day, name, email, amount, currency, livemode, paid_at) VALUES (?, ?, ?, ?, ?, 400, 'usd', 1, 't')").run(`cs_${i}`, problemId, day, name, email);
 
   const response = await worker.fetch(new Request("https://example.com/api/backers"), { DB: db } as Env, {} as ExecutionContext);
