@@ -34,7 +34,7 @@ export interface ShippedIdea extends Idea {
   // and the day counts as shipped straight away rather than waiting for its turn.
   builtOn?: string;
   appUrl: string;
-  // Only a candy cane or early day can go without one, since its app may not have had a stream of its own.
+  // Only an extra or early day can go without one, since its app may not have had a stream of its own.
   recordingUrl?: string;
   postUrl?: string;
   screenshot?: string;
@@ -44,11 +44,13 @@ export interface ShippedIdea extends Idea {
   // A frame from the day's stream, behind "Watch the full build".
   still?: string;
   shorts: Short[];
+  // True for an app we picked ourselves rather than one from the queue, like Feud on Day 33. It has no problem in D1, so nobody can sponsor it.
+  extra?: boolean;
   // True for a day that ran out of clock without shipping. It keeps its box, recording and write-up, but shows as Shipwrecked.
   wrecked?: boolean;
 }
 
-export type DayStatus = "shipped" | "wrecked" | "live" | "queued" | "guest" | "hackathon" | "held" | "open";
+export type DayStatus = "shipped" | "wrecked" | "live" | "queued" | "guest" | "hackathon" | "open";
 
 export interface Day {
   key: string;
@@ -62,8 +64,8 @@ export interface Day {
   guest?: string;
   // The same for a hackathon day.
   hackathon?: string;
-  // The same for a candy cane day.
-  cane?: boolean;
+  // Set when the app was one we picked ourselves, not one from the queue.
+  extra?: boolean;
   // Set when the app shipped before the day came round, so it never goes live.
   early?: boolean;
 }
@@ -77,7 +79,7 @@ export type Phase = "before" | "live" | "after";
 
 // Each guest day and who the guest is, in a few words. The problem itself stays secret until 10:00.
 // An empty role shows plain "Guest day" until we know who's coming.
-export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "Kiran, Business Transformation Leader", 30: "Ghita, Enterprise AI Expert", 31: "", 34: "Nic, author of The Equity Estate", 35: "Arnaud, General Partner at OVNI Capital", 36: "Nic, author of The Equity Estate" };
+export const GUEST_ROLES: Record<number, string> = { 15: "Nicolas, co-founder of Poke", 20: "Jonathan, Sunbaba CEO", 25: "Anastasia, Branding Expert", 27: "Liz, UCL PhD Admissions Director", 28: "Kiran, Business Transformation Leader", 30: "Ghita, Enterprise AI Expert", 31: "Jade, Finance PM", 34: "Nic, author of The Equity Estate", 35: "Arnaud, General Partner at OVNI Capital", 36: "Nic, author of The Equity Estate" };
 export const GUEST_DAYS = new Set(Object.keys(GUEST_ROLES).map(Number));
 export const guestTitle = (day = 0) => (GUEST_ROLES[day] ? `Guest: ${GUEST_ROLES[day]}` : "Guest day");
 
@@ -114,15 +116,8 @@ export const HACKATHONS: Record<number, Hackathon> = {
 };
 export const HACKATHON_DAYS = new Set(Object.keys(HACKATHONS).map(Number));
 export const hackathonTitle = (day = 0) => (HACKATHONS[day] ? `Hackathon: ${HACKATHONS[day].name}` : "Hackathon");
-// Christmas week (23 to 25 December), plus Wed 16 December (Day 33), is held back as candy canes. We build extra apps on earlier days to cover it, and
-// each one that ships takes a held day from the back (40, then 39 and so on) by getting an entry in `history`.
-// Until then nobody can sponsor or submit into them.
-export const HELD_DAYS = new Set([33, 38, 39, 40]);
-export const heldTitle = "Candy cane";
-// Days left blank on purpose: they take no idea from the queue and show as up for grabs until something ships in them.
-export const EMPTY_DAYS = new Set<number>();
-// Guest, hackathon, held and empty days never take an idea from the queue.
-export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS, ...HELD_DAYS, ...EMPTY_DAYS]);
+// Guest and hackathon days never take an idea from the queue.
+export const SET_ASIDE = new Set([...GUEST_DAYS, ...HACKATHON_DAYS]);
 export const DEFAULT_AMOUNT = 40;
 
 const DAY_MS = 86_400_000;
@@ -158,25 +153,14 @@ const NO_SPONSORS: Sponsor[] = [];
 
 export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, now: number, guestSponsors: Record<number, Sponsor[]> = {}) {
   const { today, phase, isToday } = clock(now);
-  const started = (day: number) => day < today || (day === today && phase !== "before");
-  // Only ideas with money behind them get a day, the most first and the oldest first on a tie. Everything at $0 waits
-  // in the pool, after any funded overflow.
+  // The page is a record now: a day is shipped or shipwrecked once it has an entry in `history`, whatever the clock says,
+  // and nothing goes live. Every other day takes the next idea in the queue, the most money first and the oldest first
+  // on a tie, so the team can see what to build. Everything at $0 waits in the pool, after any funded overflow.
   const loaded = new Map(ideas.map((idea) => [idea.id, idea]));
   const shipped = new Set(Object.values(history).map((idea) => idea.id));
   const waiting = ideas.filter((idea) => !shipped.has(idea.id));
-  // A day locks at 10:00: a started day without history takes the top idea by what was paid before its start, so a
-  // sponsor arriving mid-build only reshuffles the days still to come.
-  const locked = new Map<number, Idea>();
-  for (let day = 1; day <= TOTAL_DAYS; day++) {
-    if (SET_ASIDE.has(day) || !started(day) || history[day]) continue;
-    const taken = new Set([...locked.values()].map((idea) => idea.id));
-    const start = dayStart(day);
-    const pick = waiting.filter((idea) => !taken.has(idea.id) && raisedBy(idea, start) > 0).toSorted(byFunding((idea) => raisedBy(idea, start)))[0];
-    if (pick) locked.set(day, pick);
-  }
-  const lockedIds = new Set([...locked.values()].map((idea) => idea.id));
-  const ranked = waiting.filter((idea) => !lockedIds.has(idea.id) && raised(idea) > 0).toSorted(byFunding(raised));
-  const unfunded = waiting.filter((idea) => !lockedIds.has(idea.id) && raised(idea) === 0);
+  const ranked = waiting.filter((idea) => raised(idea) > 0).toSorted(byFunding(raised));
+  const unfunded = waiting.filter((idea) => raised(idea) === 0);
   const days: Day[] = [];
   let next = 0;
   let rank = 0;
@@ -184,33 +168,26 @@ export function buildBoard(ideas: Idea[], history: Record<number, ShippedIdea>, 
   for (let day = 1; day <= TOTAL_DAYS; day++) {
     const guest = GUEST_DAYS.has(day);
     const hackathon = HACKATHON_DAYS.has(day);
-    const early = Boolean(history[day]?.builtOn);
-    const done = Boolean(history[day]) && (started(day) || early);
+    const entry = history[day];
     const base = {
       key: `day-${day}`,
       day,
-      date: history[day]?.builtOn ? ukDate(Date.parse(`${history[day].builtOn}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short" }) : dayDate(day),
+      date: entry?.builtOn ? ukDate(Date.parse(`${entry.builtOn}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short" }) : dayDate(day),
       ...(guest ? { guest: guestTitle(day) } : {}),
       ...(hackathon ? { hackathon: hackathonTitle(day) } : {}),
-      ...(HELD_DAYS.has(day) ? { cane: true } : {}),
-      ...(early ? { early } : {}),
+      ...(entry?.extra ? { extra: true } : {}),
+      ...(entry?.builtOn ? { early: true } : {}),
     };
-    if (HELD_DAYS.has(day) && !history[day]) {
-      days.push({ ...base, status: "held" });
-    } else if (EMPTY_DAYS.has(day) && !done) {
-      days.push({ ...base, status: "open" });
-    } else if (guest && !done) {
-      days.push({ ...base, status: "guest", sponsors: guestSponsors[day] ?? NO_SPONSORS });
-    } else if (hackathon && !done) {
-      days.push({ ...base, status: "hackathon" });
-    } else if (started(day) || done || HELD_DAYS.has(day)) {
-      const shipped = history[day];
+    if (entry) {
       // The title in history wins over the one from D1, so a shipped day can be retitled without touching the submission.
-      const idea = shipped ? { ...shipped, ...(guest ? { sponsors: guestSponsors[day] ?? NO_SPONSORS } : loaded.get(shipped.id)), title: shipped.title } : locked.get(day);
-      // A candy cane or early day's app is already built by the time it gets its entry, so it never goes live.
-      const status = day === today && phase === "live" && !HELD_DAYS.has(day) && !early ? "live" : history[day]?.wrecked ? "wrecked" : "shipped";
-      days.push(idea ? { ...base, status, idea } : { ...base, status: "open" });
-    } else if (next < ranked.length) {
+      const idea = { ...entry, ...(guest ? { sponsors: guestSponsors[day] ?? NO_SPONSORS } : loaded.get(entry.id)), title: entry.title };
+      days.push({ ...base, status: entry.wrecked ? "wrecked" : "shipped", idea });
+    } else if (guest) {
+      days.push({ ...base, status: "guest", sponsors: guestSponsors[day] ?? NO_SPONSORS });
+    } else if (hackathon) {
+      days.push({ ...base, status: "hackathon" });
+    } else if (day >= today && next < ranked.length) {
+      // A day that has gone by without an entry yet stays blank rather than claim an idea it never built.
       days.push({ ...base, status: "queued", idea: ranked[next++], rank: ++rank });
     } else {
       days.push({ ...base, status: "open" });
@@ -595,7 +572,7 @@ export const history: Record<number, ShippedIdea> = {
     wrecked: true,
   },
   33: {
-    id: "candy-cane-day-33",
+    id: "extra-day-33",
     title: "Who buzzed first?",
     problem: "The Companion, a sci-fi fan community, runs a team quiz over a video call. They ask the fans, then teams guess what the fans said. With everyone at home, nobody can tell who buzzed first or who's on which team. So we built Fan Feud: a game show on a shared big screen, a remote for the host, and a fair buzzer on every phone.",
     owner: "The Companion",
@@ -603,6 +580,7 @@ export const history: Record<number, ShippedIdea> = {
     appUrl: "https://build40for40.com/feud/",
     screenshot: "/screenshots/feud.webp",
     shorts: [],
+    extra: true,
   },
   34: {
     id: "guest-day-34",
@@ -677,13 +655,13 @@ export interface Entry {
   sponsors?: Sponsor[];
   guest?: string;
   hackathon?: string;
-  cane?: boolean;
+  extra?: boolean;
   early?: boolean;
 }
 
 export function statusLabel(entry: Entry, today: number) {
   if (entry.status === "queued") return entry.day === today ? "Up first" : raised(entry.idea!) ? "In the queue" : "Needs a sponsor";
-  return { shipped: "Shipped", wrecked: "Shipwrecked", live: "Live now", guest: "Guest day", hackathon: "Hackathon", held: "Held", open: "Up for grabs", pool: "In the pool", us: "Sponsor us" }[entry.status];
+  return { shipped: "Shipped", wrecked: "Shipwrecked", live: "Live now", guest: "Guest day", hackathon: "Hackathon", open: "Up for grabs", pool: "In the pool", us: "Sponsor us" }[entry.status];
 }
 
 export const tones: Record<EntryStatus, { dot: string; text: string; border: string; ring: string }> = {
@@ -692,34 +670,13 @@ export const tones: Record<EntryStatus, { dot: string; text: string; border: str
   live: { dot: "bg-live", text: "text-live", border: "border-live", ring: "ring-live" },
   queued: { dot: "bg-queued", text: "text-queued", border: "border-queued", ring: "ring-queued" },
   guest: { dot: "bg-guest", text: "text-guest", border: "border-guest", ring: "ring-guest" },
-  hackathon: { dot: "bg-hackathon", text: "text-hackathon", border: "border-hackathon", ring: "ring-hackathon" },
-  held: {
-    dot: "bg-[repeating-linear-gradient(-45deg,var(--color-cane)_0_6px,#fff4ee_6px_12px)]",
-    text: "text-cane",
-    border: "border-cane",
-    ring: "ring-cane",
-  },
+  // A hackathon day is green like a shipped one: only its icon is purple.
+  hackathon: { dot: "bg-shipped", text: "text-shipped", border: "border-shipped", ring: "ring-shipped" },
   open: { dot: "ring-1 ring-night-edge ring-inset", text: "text-night-sub", border: "border-night-edge", ring: "ring-night-edge" },
   pool: { dot: "ring-1 ring-queued ring-inset", text: "text-night-sub", border: "border-night-edge", ring: "ring-night-edge" },
   us: { dot: "bg-pop-blue", text: "text-pop-cyan", border: "border-pop-blue", ring: "ring-pop-blue" },
 };
 
-// A guest or hackathon day that has started wears hazard tape: its own colour striped with how it went.
-// A candy cane stays striped with white, and its red turns green once its app ships.
-const tapes: Record<"guest" | "hackathon" | "cane", Partial<Record<EntryStatus, string>>> = {
-  guest: {
-    shipped: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-shipped)_5px_10px)]",
-    wrecked: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-wrecked)_5px_10px)]",
-    live: "bg-[repeating-linear-gradient(-45deg,var(--color-guest)_0_5px,var(--color-live)_5px_10px)]",
-  },
-  hackathon: {
-    shipped: "bg-[repeating-linear-gradient(-45deg,var(--color-hackathon)_0_5px,var(--color-shipped)_5px_10px)]",
-    wrecked: "bg-[repeating-linear-gradient(-45deg,var(--color-hackathon)_0_5px,var(--color-wrecked)_5px_10px)]",
-    live: "bg-[repeating-linear-gradient(-45deg,var(--color-hackathon)_0_5px,var(--color-live)_5px_10px)]",
-  },
-  cane: { shipped: "bg-[repeating-linear-gradient(-45deg,var(--color-shipped)_0_6px,#fff4ee_6px_12px)]" },
-};
-type Tapeable = Pick<Entry, "status" | "guest" | "hackathon" | "cane">;
-const tapeFor = (entry: Tapeable) => (entry.guest ? tapes.guest : entry.hackathon ? tapes.hackathon : entry.cane ? tapes.cane : undefined)?.[entry.status];
-export const taped = (entry: Tapeable) => Boolean(tapeFor(entry));
-export const dotFor = (entry: Tapeable) => tapeFor(entry) ?? tones[entry.status].dot;
+// Every day's colour says how it went: shipped green or shipwrecked red. Guest and hackathon days say what kind of day
+// they were with an icon instead, so the colours stay the same for every day.
+export const dotFor = (entry: Pick<Entry, "status">) => tones[entry.status].dot;

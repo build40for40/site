@@ -12,7 +12,6 @@ import {
   dayStart,
   guestTitle,
   hackathonTitle,
-  heldTitle,
   mergedSponsors,
   pad,
   raised,
@@ -96,8 +95,8 @@ const isWrecked = computed(() => props.entry.status === "wrecked");
 // A shipwrecked day lays out like a shipped one: it still has a recording, shorts and a write-up.
 const isShipped = computed(() => props.entry.status === "shipped" || isWrecked.value);
 const liveStyle = computed(() => isLive.value || isNext.value || isShipped.value);
-// A candy cane or early app may not have had its own stream, so without a recording its box shows the app instead.
-const recorded = computed(() => !(props.entry.cane || props.entry.early) || !!(idea.value as ShippedIdea | undefined)?.recordingUrl);
+// An extra or early app may not have had its own stream, so without a recording its box shows the app instead.
+const recorded = computed(() => !(props.entry.extra || props.entry.early) || !!(idea.value as ShippedIdea | undefined)?.recordingUrl);
 const watch = computed(() => (isLive.value ? links.twitch : isShipped.value && recorded.value ? shippedIdea.value.recordingUrl! : null));
 const watchBrand = computed(() => (watch.value?.includes("youtube.com") ? "youtube" : "twitch"));
 const hasShorts = computed(() => !!shippedIdea.value?.shorts?.length);
@@ -123,7 +122,8 @@ const where = computed(() => {
   const { date, status } = props.entry;
   if (status === "us") return sponsorUs.team;
   if (status === "pool") return "No day yet";
-  const waiting = (status === "queued" || status === "guest" || status === "hackathon") && start.value > props.now;
+  // Only a guest or hackathon day has a set start. The team picks up queued days in its own time, so they get no countdown.
+  const waiting = (status === "guest" || status === "hackathon") && start.value > props.now;
   return `${date}${waiting ? ` · starts in ${countdown(start.value - props.now)}` : ""}`;
 });
 const isUpFirst = computed(() => props.entry.status === "queued" && isTodayEntry.value);
@@ -136,7 +136,7 @@ const upNext = computed(() => {
   if (!isShipped.value || !isTodayEntry.value) return null;
   const next = props.days[props.today];
   if (!next) return null;
-  const title = next.idea?.title ?? (next.status === "guest" ? guestTitle(next.day) : next.status === "hackathon" ? hackathonTitle(next.day) : next.status === "held" ? heldTitle : "Up for grabs");
+  const title = next.idea?.title ?? (next.status === "guest" ? guestTitle(next.day) : next.status === "hackathon" ? hackathonTitle(next.day) : "Up for grabs");
   return { title, day: next.day };
 });
 
@@ -186,7 +186,7 @@ const share = computed(() => {
       return { label: "Share the stream", text: `We’re building “${title}” live right now on 40 for 40.`, url };
     case "shipped":
       if (!recorded.value && props.entry.early) return { label: "Share the app", text: `“${title}” shipped on 40 for 40 before its day even came round. Try it.`, url };
-      if (!recorded.value) return { label: "Share the app", text: `“${title}” is a candy cane day on 40 for 40: an extra app we went back and built. Try it.`, url };
+      if (!recorded.value) return { label: "Share the app", text: `“${title}” is an extra app we picked and built on 40 for 40. Try it.`, url };
       return { label: "Share the app", text: `“${title}” got built live in ${shippedIdea.value.buildTime ?? "4:40:00"} on 40 for 40. Try it.`, url };
     case "wrecked":
       return { label: "Share the wreck", text: `We tried to build “${title}” live on 40 for 40 and it sank. Watch it go down.`, url };
@@ -340,14 +340,6 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
             <p class="m-0 font-mono text-xs text-night-muted">Revealed live at 10:00 UK on {{ entry.date }}</p>
           </template>
 
-          <template v-else-if="entry.status === 'held'">
-            <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" class="size-6 fill-none stroke-cane stroke-[2.5]">
-              <path d="M8 21V8a4 4 0 0 1 8 0" />
-            </svg>
-            <span :class="kicker">Candy cane</span>
-            <p class="m-0 font-mono text-xs text-night-muted">Held for Christmas week, {{ entry.date }}</p>
-          </template>
-
           <template v-else-if="entry.status === 'hackathon'">
             <template v-if="hackathon?.image">
               <img :src="hackathon.image" :alt="hackathon.imageAlt ?? ''" class="absolute inset-0 size-full object-cover brightness-75 saturate-75" />
@@ -467,10 +459,8 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
       <template v-else>
         <p v-if="entry.guest && (entry.status !== 'guest' || entry.guest !== guestTitle())" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-guest uppercase">{{ entry.guest }}</p>
         <p v-if="entry.hackathon" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-hackathon uppercase">{{ entry.hackathon }}</p>
-        <p v-if="entry.status === 'held'" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-cane uppercase">Held</p>
-        <p v-else-if="entry.cane" class="m-0 -mb-1 font-mono text-xs font-medium tracking-wide text-shipped uppercase">{{ heldTitle }}</p>
         <div class="flex items-start justify-between gap-3">
-          <h2 class="m-0 min-w-0 text-[26px] leading-[1.04] font-semibold tracking-tight md:text-3xl">{{ dayPrefix }}{{ idea?.title ?? (entry.status === "held" ? heldTitle : entry.hackathon ? "Hackathon day" : guestTitle()) }}</h2>
+          <h2 class="m-0 min-w-0 text-[26px] leading-[1.04] font-semibold tracking-tight md:text-3xl">{{ dayPrefix }}{{ idea?.title ?? (entry.hackathon ? "Hackathon day" : guestTitle()) }}</h2>
           <!-- Narrow screens have no room for the player, so its links move up here. -->
           <div v-if="watch || share" class="flex shrink-0 items-center gap-1.5 max-[24rem]:flex-col max-[24rem]:items-end lg:hidden">
             <a v-if="watch" :href="watch" target="_blank" rel="noopener" :aria-label="`Watch on ${brands[watchBrand].name}`" class="grid size-[30px] place-items-center p-0" :class="overlayPill"
@@ -498,9 +488,6 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
             </li>
           </ul>
         </template>
-        <template v-else-if="entry.status === 'held'">
-          <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">Throughout 40 for 40, there have been multiple ideas we’ve had to put aside for various reasons: out of scope, didn’t solve the problem perfectly, didn’t fit the form factor. The “candy cane” days are reserved for us to go back and build them.</p>
-        </template>
         <template v-else>
           <p class="m-0 text-[15px] leading-snug text-night-sub text-pretty">A special guest brings their own problem and builds it with us. It stays a secret until 10:00 on {{ entry.date }}.</p>
           <p class="m-0 text-[15px] leading-snug text-pretty">Same rules as every day: 4 hours 40 minutes on the clock, live on Twitch.</p>
@@ -517,7 +504,7 @@ const pill = "cursor-pointer rounded-full border border-night-edge bg-transparen
         <video v-if="isShipped && shippedIdea.demoUrl" :src="shippedIdea.demoUrl" :poster="shippedIdea.demoPoster ?? shippedIdea.screenshot" controls playsinline preload="none" aria-label="App demo" class="aspect-video w-full rounded-md bg-player lg:hidden" />
         <a v-if="entry.status === 'guest'" href="#join" class="self-start" :class="smallLink">Suggest a guest</a>
 
-        <div v-if="!entry.hackathon && !entry.cane" class="mt-auto flex flex-col gap-2.5 border-t border-night-line pt-3">
+        <div v-if="!entry.hackathon && !entry.extra" class="mt-auto flex flex-col gap-2.5 border-t border-night-line pt-3">
           <template v-if="backed">
             <div :class="kicker">Thank you</div>
             <p class="m-0 text-[22px] leading-tight font-semibold tracking-tight">You’re sponsor #{{ count }}.</p>
