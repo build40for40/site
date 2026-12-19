@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildBoard, dotFor, mergedSponsors, sponsorCount, statusLabel, taped, tones, type Idea } from "./days";
+import { buildBoard, dotFor, mergedSponsors, sponsorCount, statusLabel, tones, type Idea } from "./days";
 
 const idea = (id: string, amount: number): Idea => ({ id, title: id, problem: id, sponsors: amount ? [{ name: "Anonymous", amount }] : [] });
 const beforeDayOne = Date.parse("2026-10-29T12:00:00Z");
@@ -57,16 +57,11 @@ test("a shipped day shows the title from history, even when the submission says 
   expect(board.days[0].idea).toMatchObject({ title: "Forgetting urgent tasks with ADHD", problem: "fuel", sponsors: [{ amount: 14 }] });
 });
 
-test("a day locks at 10:00, so a sponsor arriving mid-build only reshuffles the days still to come", () => {
-  const paid = (id: string, ...payments: [string, number][]): Idea => ({
-    ...idea(id, payments.reduce((sum, [, amount]) => sum + amount, 0)),
-    paid: payments.map(([at, amount]) => ({ at, amount })),
-  });
-  const ideas = [paid("ours", ["2026-11-01T09:00:00Z", 50]), paid("late", ["2026-11-01T09:00:00Z", 20], ["2026-11-02T10:30:00Z", 100]), paid("third", ["2026-11-01T09:00:00Z", 30])];
-  const live = buildBoard(ideas, {}, Date.parse("2026-11-02T11:00:00Z"));
-  expect(live.days.filter((d) => d.idea).map((d) => [d.status, d.idea!.id])).toEqual([["live", "ours"], ["queued", "late"], ["queued", "third"]]);
-  const before = buildBoard(ideas, {}, Date.parse("2026-11-02T09:00:00Z"));
-  expect(before.days.find((d) => d.idea)!.idea!.id).toBe("late");
+test("nothing goes live or locks: a day without history takes the next idea in the queue, whatever the clock says", () => {
+  const ideas = [idea("ours", 50), idea("late", 120), idea("third", 30)];
+  const during = buildBoard(ideas, {}, Date.parse("2026-11-02T11:00:00Z"));
+  expect(during.days.filter((d) => d.idea).map((d) => [d.status, d.idea!.id])).toEqual([["queued", "late"], ["queued", "ours"], ["queued", "third"]]);
+  expect(during.days.some((d) => d.status === "live")).toBe(false);
 });
 
 test("a guest day shows as shipped once it has history, and keeps the day's own sponsors", () => {
@@ -78,7 +73,7 @@ test("a guest day shows as shipped once it has history, and keeps the day's own 
   expect(after.days[14]).toMatchObject({ status: "shipped", idea: { id: "guest-day-15", appUrl: "/a-line/", sponsors: sponsors[15] } });
 });
 
-test("a guest day keeps its label, and wears hazard tape only once it has run", () => {
+test("a guest day keeps its label, and once it has run it's plain green or red like any other day", () => {
   const shipped = { ...idea("guest-day-15", 0), buildTime: "4:40:00", appUrl: "/a-line/", recordingUrl: "#", shorts: [] };
   const before = buildBoard([], {}, Date.parse("2026-11-19T18:00:00Z"));
   expect(before.days[14]).toMatchObject({ status: "guest", guest: "Guest: Nicolas, co-founder of Poke" });
@@ -86,15 +81,12 @@ test("a guest day keeps its label, and wears hazard tape only once it has run", 
 
   const after = buildBoard([], { 15: shipped }, Date.parse("2026-11-20T18:00:00Z"));
   expect(after.days[14]).toMatchObject({ status: "shipped", guest: "Guest: Nicolas, co-founder of Poke" });
-  expect(dotFor(after.days[14])).toContain("--color-guest");
-  expect(dotFor(after.days[14])).toContain("--color-shipped");
-  expect(dotFor({ ...after.days[14], status: "wrecked" })).toContain("--color-wrecked");
-
+  expect(dotFor(after.days[14])).toBe(tones.shipped.dot);
+  expect(dotFor({ ...after.days[14], status: "wrecked" })).toBe(tones.wrecked.dot);
   expect(after.days[13].guest).toBeUndefined();
-  expect(dotFor(after.days[13])).toBe(tones[after.days[13].status].dot);
 });
 
-test("a hackathon day takes no problem, so the one that would have locked moves to the next day", () => {
+test("a hackathon day takes no problem, and once it has run it's plain green like any other day", () => {
   const top = idea("stroke", 120);
   const next = idea("juggling", 8);
   const history = Object.fromEntries(Array.from({ length: 21 }, (_, i) => [i + 1, { ...idea(`done-${i + 1}`, 0), buildTime: "4:40:00", appUrl: "#", recordingUrl: "#", shorts: [] }]));
@@ -109,36 +101,18 @@ test("a hackathon day takes no problem, so the one that would have locked moves 
 
   const shipped = buildBoard([top, next], { ...history, 22: { ...idea("bluehost", 0), buildTime: "3:00:00", appUrl: "#", recordingUrl: "#", shorts: [] } }, Date.parse("2026-12-01T18:00:00Z"));
   expect(shipped.days[21]).toMatchObject({ status: "shipped", hackathon: "Hackathon: Bluehost AI Builder" });
-  expect(dotFor(shipped.days[21])).toContain("--color-hackathon");
-  expect(dotFor(shipped.days[21])).toContain("--color-shipped");
+  expect(dotFor(shipped.days[21])).toBe(tones.shipped.dot);
 });
 
-test("23 to 25 December and Day 33 are held as candy canes, takes no problem, and an extra build takes a held day from the back", () => {
+test("Days 37 to 40 take the queue's ideas by money, and an extra app picked by the team ships without a problem in D1", () => {
   const funded = Array.from({ length: 40 }, (_, i) => idea(`idea-${i}`, 100 - i));
-  const before = buildBoard(funded, {}, Date.parse("2026-11-05T12:00:00Z"));
-  for (const day of [33, 38, 39, 40]) {
-    expect(before.days[day - 1]).toMatchObject({ status: "held" });
-    expect(before.days[day - 1].idea).toBeUndefined();
-  }
-  expect(before.days[31].status).toBe("queued");
-  expect(before.days[36].status).toBe("queued");
-  expect(statusLabel(before.days[39], before.today)).toBe("Held");
-  expect(dotFor(before.days[39])).toContain("--color-cane");
+  const board = buildBoard(funded, {}, Date.parse("2026-11-05T12:00:00Z"));
+  for (const day of [33, 37, 38, 39, 40]) expect(board.days[day - 1].status).toBe("queued");
 
-  const extra = { ...idea("extra", 0), buildTime: "4:40:00", appUrl: "#", recordingUrl: "#", shorts: [] };
-  const filled = buildBoard(funded, { 40: extra }, Date.parse("2026-11-05T12:00:00Z"));
-  expect(filled.days[39]).toMatchObject({ status: "shipped", idea: { id: "extra" } });
-  expect(filled.days[38].status).toBe("held");
-  expect(dotFor(filled.days[39])).toContain("--color-shipped");
-  expect(dotFor(filled.days[39])).not.toContain("--color-cane");
-  expect(taped(filled.days[39])).toBe(true);
-});
-
-test("a candy cane day with its app in is shipped while the clock runs, not live", () => {
-  const extra = { ...idea("extra", 0), appUrl: "#", shorts: [] };
-  const board = buildBoard([], { 33: extra }, Date.parse("2026-12-16T12:00:00Z"));
-  expect(board).toMatchObject({ today: 33, phase: "live" });
-  expect(board.days[32]).toMatchObject({ status: "shipped", cane: true });
+  const extra = { ...idea("extra", 0), appUrl: "#", shorts: [], extra: true };
+  const filled = buildBoard(funded, { 33: extra }, Date.parse("2026-12-16T12:00:00Z"));
+  expect(filled.days[32]).toMatchObject({ status: "shipped", extra: true, idea: { id: "extra" } });
+  expect(dotFor(filled.days[32])).toBe(tones.shipped.dot);
 });
 
 test("Day 37 takes the top funded idea once the days before it are set", () => {
@@ -147,7 +121,7 @@ test("Day 37 takes the top funded idea once the days before it are set", () => {
   expect(board.days[36]).toMatchObject({ status: "queued", rank: 1, idea: { id: "top" } });
 });
 
-test("an extra build in a held day shows the date it was built, not the Christmas date", () => {
+test("an app built on another day shows the date it was really built", () => {
   const extra = { ...idea("extra", 0), buildTime: "4:40:00", appUrl: "#", recordingUrl: "#", shorts: [], builtOn: "2026-12-07" };
   const board = buildBoard([], { 40: extra, 39: { ...extra, id: "plain", builtOn: undefined } }, Date.parse("2026-12-08T12:00:00Z"));
   expect(board.days[39].date).toBe("Mon 7 Dec");
@@ -159,6 +133,6 @@ test("a guest day built early is shipped before it comes round, never goes live,
   for (const now of ["2026-12-17T20:00:00Z", "2026-12-21T12:00:00Z", "2026-12-22T20:00:00Z"]) {
     const board = buildBoard([], { 36: early }, Date.parse(now));
     expect(board.days[35]).toMatchObject({ status: "shipped", early: true, date: "Thu 17 Dec", guest: "Guest: Nic, author of The Equity Estate" });
-    expect(dotFor(board.days[35])).toContain("--color-guest");
+    expect(dotFor(board.days[35])).toBe(tones.shipped.dot);
   }
 });

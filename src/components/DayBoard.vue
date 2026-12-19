@@ -5,18 +5,13 @@ import DayBox from "./DayBox.vue";
 import DayTile from "./DayTile.vue";
 import ProblemsPool, { type Dock, type PoolTile } from "./ProblemsPool.vue";
 import {
-  BUILD_MS,
   DEFAULT_AMOUNT,
   GUEST_DAYS,
-  HACKATHONS,
   buildBoard,
-  countdown,
   dayDate,
-  dayStart,
   dotFor,
   guestTitle,
   hackathonTitle,
-  heldTitle,
   pad,
   raised,
   statusLabel,
@@ -101,44 +96,23 @@ const wreckedCount = computed(() => board.value.days.filter((d) => d.status === 
 const upcoming = computed(() => board.value.days.filter((d) => d.status === "queued").length);
 
 const kicker = computed(() => {
-  const { today, phase, isToday } = board.value;
-  // A hackathon day has no build clock of ours until its app is in, so it says where we went instead.
-  const hackathon = board.value.days[today - 1]?.status === "hackathon" ? HACKATHONS[today] : undefined;
-  if (phase === "live" && hackathon) {
-    return { tone: "text-hackathon", dot: "bg-hackathon motion-safe:animate-pulse", text: `Plot twist · Hackathon at ${hackathon.where}` };
-  }
-  const next = upcomingDay.value ? ` · Up next 10:00 UK, ${dayDate(upcomingDay.value)}` : "";
-  // A candy cane or early day has no build on stream, so it skips the clock.
+  const { today } = board.value;
   const day = board.value.days[today - 1];
-  if (phase !== "before" && today < TOTAL_DAYS && (day?.cane || day?.early)) {
-    const shipped = day.status === "shipped";
-    return { tone: "text-night-muted", dot: shipped ? "bg-shipped" : "bg-cane", text: `Day ${today} ${shipped ? "shipped" : "is a candy cane"}${next}` };
+  const done = day?.status === "shipped" || day?.status === "wrecked";
+  if (today >= TOTAL_DAYS && done) return { tone: "text-night-muted", dot: "bg-shipped", text: "That’s 40. What a ride." };
+  if (done) {
+    const sank = day.status === "wrecked";
+    return { tone: "text-night-muted", dot: sank ? "bg-wrecked" : "bg-shipped", text: `Day ${today} ${sank ? "shipwrecked" : "shipped"}` };
   }
-  if (phase === "live") {
-    const left = countdown(dayStart(today) + BUILD_MS - now.value);
-    return { tone: "text-live", dot: "bg-live motion-safe:animate-pulse", text: `Live now · ${left} left` };
-  }
-  if (phase === "before") {
-    return { tone: "text-night-muted", dot: "bg-queued", text: `Up next · 10:00 UK${isToday && upcomingDay.value === today ? "" : `, ${dayDate(upcomingDay.value ?? today)}`}` };
-  }
-  if (today < TOTAL_DAYS && hackathon) {
-    return { tone: "text-night-muted", dot: "bg-hackathon", text: `Day ${today} was a hackathon${next}` };
-  }
-  if (today < TOTAL_DAYS) {
-    const sank = board.value.days[today - 1].status === "wrecked";
-    return { tone: "text-night-muted", dot: sank ? "bg-wrecked" : "bg-shipped", text: `Day ${today} ${sank ? "shipwrecked" : "shipped"}${next}` };
-  }
-  return { tone: "text-night-muted", dot: "bg-shipped", text: "That’s 40. What a ride." };
+  return { tone: "text-night-muted", dot: "bg-queued", text: `Up next · Day ${today}, ${dayDate(today)}` };
 });
 
-const legend = [
+// Colour says how a day went. Guest and hackathon days add an icon, the same one their tiles wear.
+const legend: { label: string; dot?: string; icon?: "guest" | "hackathon" }[] = [
   { label: "shipped", dot: tones.shipped.dot },
   { label: "shipwrecked", dot: tones.wrecked.dot },
-  { label: "live", dot: tones.live.dot },
-  { label: "upcoming", dot: tones.queued.dot },
-  { label: "guest day", dot: tones.guest.dot },
-  { label: "hackathon", dot: tones.hackathon.dot },
-  { label: "held", dot: tones.held.dot },
+  { label: "guest day", icon: "guest" },
+  { label: "hackathon", icon: "hackathon" },
 ];
 
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -517,8 +491,8 @@ function credit({ key, day, status, idea: entryIdea }: Entry, sponsor: Sponsor) 
 
 const tileLabel = (e: Entry) => {
   const head = e.day ? `Day ${e.day}, ${e.date}` : "In the pool";
-  const title = e.status === "guest" || e.status === "hackathon" || e.status === "held" || e.status === "open" ? "" : `: ${e.idea?.title}`;
-  const guest = e.guest && e.status !== "guest" ? `, ${e.guest}` : e.hackathon ? `, ${e.hackathon}` : e.cane ? `, ${heldTitle.toLowerCase()}` : "";
+  const title = e.status === "guest" || e.status === "hackathon" || e.status === "open" ? "" : `: ${e.idea?.title}`;
+  const guest = e.guest && e.status !== "guest" ? `, ${e.guest}` : e.hackathon ? `, ${e.hackathon}` : "";
   const sum = e.status === "queued" || e.status === "pool" ? `, ${money(raised(e.idea!))}` : "";
   return `${head}, ${statusLabel(e, board.value.today).toLowerCase()}${guest}${title}${sum}`;
 };
@@ -700,7 +674,7 @@ const tileSub = (e: Entry) => {
               class="grid h-5 scroll-mt-8 cursor-pointer place-items-center rounded-xs p-0 font-mono text-[9px] leading-none font-medium ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-lime md:h-full md:min-w-0 md:flex-1 motion-safe:md:transition-[flex-grow,height] motion-safe:md:duration-100"
               :class="[
                 dotFor(d),
-                d.idea || d.status === 'guest' || d.status === 'hackathon' ? 'text-night' : d.status === 'held' ? 'text-night' : 'text-night-muted',
+                d.idea || d.status === 'guest' || d.status === 'hackathon' ? 'text-night' : 'text-night-muted',
                 d.status === 'live' && 'motion-safe:animate-pulse',
                 incoming === d.key && 'invisible',
                 browsing && d.idea && 'max-lg:invisible',
@@ -718,7 +692,16 @@ const tileSub = (e: Entry) => {
             >{{ hintSpot.label }}</span>
           </div>
           <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 font-mono text-[11px] text-night-muted">
-            <li v-for="item in legend" :key="item.label" class="flex items-center gap-1.5"><span class="size-[7px] rounded-full" :class="item.dot"></span>{{ item.label }}</li>
+            <li v-for="item in legend" :key="item.label" class="flex items-center gap-1.5">
+              <svg v-if="item.icon === 'guest'" aria-hidden="true" viewBox="0 0 24 24" class="size-3 fill-none stroke-guest stroke-2">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 8 0 0 1 16 0" />
+              </svg>
+              <svg v-else-if="item.icon === 'hackathon'" aria-hidden="true" viewBox="0 0 24 24" stroke-linejoin="round" class="size-3 fill-none stroke-hackathon stroke-2">
+                <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+              </svg>
+              <span v-else class="size-[7px] rounded-full" :class="item.dot"></span>{{ item.label }}
+            </li>
           </ul>
         </div>
       </div>
@@ -763,10 +746,9 @@ const tileSub = (e: Entry) => {
             :selected="d.key === selected.key"
             :today="d.day === board.today"
             :number="d.day"
-            :title="d.status === 'guest' ? guestTitle(d.day) : d.status === 'hackathon' ? hackathonTitle(d.day) : d.status === 'held' ? heldTitle : d.idea?.title"
+            :title="d.status === 'guest' ? guestTitle(d.day) : d.status === 'hackathon' ? hackathonTitle(d.day) : d.idea?.title"
             :guest="d.guest"
             :hackathon="d.hackathon"
-            :cane="d.cane"
             :sub="tileSub(d)"
             @select="select(d.key)"
           />
