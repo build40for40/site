@@ -40,7 +40,7 @@ export const sponsorUs = {
 
 // Companies that helped with something other than money, thanked under "With help from" at the bottom of the home page.
 export const helpers = [
-  { name: "LocalGlobe", gave: "office space", url: "https://localglobe.vc" },
+  { name: "Phoenix Court (LocalGlobe)", gave: "office space", url: "https://www.phoenixcourt.vc" },
   { name: "Dealroom.co", gave: "full API access", url: "https://dealroom.co" },
   { name: "Anthropic", gave: "API tokens", url: "https://www.anthropic.com" },
   { name: "OpenAI", gave: "API tokens", url: "https://openai.com" },
