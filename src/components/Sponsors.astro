@@ -14,13 +14,9 @@ const label = "m-0 font-mono text-[10px] font-medium tracking-wider text-night-m
 ---
 
 <div class="mx-auto flex w-full max-w-[1600px] flex-col gap-8 px-4 pb-8 lg:px-12">
-  <section aria-labelledby="guests-title" class="flex flex-col gap-2">
-    <h2 id="guests-title" class={label}>Special thanks to our guests</h2>
-    <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-1.5 p-0 font-mono text-sm leading-relaxed md:text-base">
-      {guests.map(({ name, title }) => (
-        <li><span class="text-night-text">{name}</span>{title && <span class="text-night-sub">, {title}</span>}</li>
-      ))}
-    </ul>
+  <section aria-labelledby="backers-title" class="flex flex-col gap-2">
+    <h2 id="backers-title" class={label}>Backed by</h2>
+    <Backers client:idle />
   </section>
   <section aria-labelledby="helpers-title" class="flex flex-col gap-2">
     <h2 id="helpers-title" class={label}>With help from</h2>
@@ -30,8 +26,12 @@ const label = "m-0 font-mono text-[10px] font-medium tracking-wider text-night-m
       ))}
     </ul>
   </section>
-  <section aria-labelledby="backers-title" class="flex flex-col gap-2">
-    <h2 id="backers-title" class={label}>Backed by</h2>
-    <Backers client:idle />
+  <section aria-labelledby="guests-title" class="flex flex-col gap-2">
+    <h2 id="guests-title" class={label}>Special thanks to our guests</h2>
+    <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-1.5 p-0 font-mono text-sm leading-relaxed md:text-base">
+      {guests.map(({ name, title }) => (
+        <li><span class="text-night-text">{name}</span>{title && <span class="text-night-sub">, {title}</span>}</li>
+      ))}
+    </ul>
   </section>
 </div>
