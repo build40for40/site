@@ -7,6 +7,9 @@ export interface Backers {
   anonymous: number;
 }
 
+// Names left off the wall, lowercase. A test payment someone made with real money still counts as paid, but it isn't a backer.
+const HIDDEN = new Set(["samira test"]);
+
 export async function listBackers(db: D1Database): Promise<Backers> {
   const { results } = await db.prepare("SELECT name, email FROM payments").all<{ name: string | null; email: string | null }>();
   const names = new Map<string, string>();
@@ -14,7 +17,7 @@ export async function listBackers(db: D1Database): Promise<Backers> {
   results.forEach(({ name, email }, i) => {
     const credited = name?.trim();
     if (!credited || credited.toLowerCase() === "anonymous") anonymous.add(email?.trim().toLowerCase() || `payment-${i}`);
-    else if (!names.has(credited.toLowerCase())) names.set(credited.toLowerCase(), credited);
+    else if (!HIDDEN.has(credited.toLowerCase()) && !names.has(credited.toLowerCase())) names.set(credited.toLowerCase(), credited);
   });
   return { names: [...names.values()].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })), anonymous: anonymous.size };
 }
