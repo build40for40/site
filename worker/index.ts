@@ -1,3 +1,4 @@
+import { listBackers } from "./backers";
 import { GUEST_DAYS } from "../src/data/days";
 import { TOTAL_DAYS, backings, helpTypes, involvement, isSponsorCents, SPONSOR_MIN, SPONSOR_MAX, money } from "../src/data/site";
 import { categoriseProblem, verdict, type Sorted } from "./categories";
@@ -239,6 +240,10 @@ async function guestDays(_request: Request, env: Env) {
   return json({ sponsors, shorts: await listShorts(env.DB) });
 }
 
+async function backers(_request: Request, env: Env) {
+  return json(await listBackers(env.DB));
+}
+
 const CATEGORISE_TIMEOUT_MS = 8000;
 
 const json = (body: unknown, cacheControl = "no-store") => Response.json(body, { headers: { "Cache-Control": cacheControl } });
@@ -281,7 +286,7 @@ export default {
     const url = new URL(request.url);
     if (/^\/api\/stripe\/webhook\/?$/.test(url.pathname)) return stripeWebhook(request, env, ctx);
 
-    const read = { "/api/problems": problems, "/api/pool/search": poolSearch, "/api/days": guestDays }[url.pathname.replace(/\/$/, "")];
+    const read = { "/api/problems": problems, "/api/pool/search": poolSearch, "/api/days": guestDays, "/api/backers": backers }[url.pathname.replace(/\/$/, "")];
     const session = url.pathname.match(/^\/api\/checkout\/([^/]+)\/?$/)?.[1];
     if (read || session) {
       if (request.method !== "GET") return new Response("Method not allowed.", { status: 405, headers: { Allow: "GET" } });
