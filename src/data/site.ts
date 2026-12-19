@@ -38,8 +38,6 @@ export const sponsorUs = {
   still: "/sponsor-us/still.webp",
 };
 
-export const companySponsors = [{ name: "Superthread", url: "https://superthread.com", logo: "/sponsors/superthread.svg", width: 320, height: 64 }];
-
 export const backings = ["share", "sponsor"] as const;
 
 export const SPONSOR_AMOUNTS = [4, 40, 80, 140, 4_040, 400_040];
