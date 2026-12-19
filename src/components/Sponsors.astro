@@ -2,8 +2,10 @@
 import Backers from "./Backers.vue";
 import { GUEST_ROLES } from "../data/days";
 
-// Each guest once, in the order they came, even if they guested twice. A role reads "Name, title".
-const guests = [...new Set(Object.entries(GUEST_ROLES).sort(([a], [b]) => Number(a) - Number(b)).map(([, role]) => role).filter(Boolean))].map((role) => {
+// Each guest once, in the order they came, under their latest title. A role reads "Name, title". Nicolas on Day 15 is
+// Nic, so he's listed once with his latest project.
+const sameGuest = new Set([15]);
+const guests = [...new Set(Object.entries(GUEST_ROLES).filter(([day]) => !sameGuest.has(Number(day))).sort(([a], [b]) => Number(a) - Number(b)).map(([, role]) => role).filter(Boolean))].map((role) => {
   const [name, ...title] = role.split(", ");
   return { name, title: title.join(", ") };
 });
