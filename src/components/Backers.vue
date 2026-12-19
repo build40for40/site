@@ -13,7 +13,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <p v-if="backers && (backers.names.length || backers.anonymous)" class="m-0 font-mono text-xs leading-relaxed text-night-sub text-pretty">
+  <p v-if="backers && (backers.names.length || backers.anonymous)" class="m-0 font-mono text-sm leading-relaxed text-night-sub text-pretty md:text-base">
     <template v-for="(name, i) in backers.names" :key="name"><span class="whitespace-nowrap text-night-text">{{ name }}</span><span v-if="i < backers.names.length - 1" aria-hidden="true" class="text-night-muted"> · </span><span v-if="i < backers.names.length - 1" class="sr-only">, </span></template>
     <template v-if="backers.anonymous">{{ backers.names.length ? " and " : "" }}{{ backers.anonymous }} anonymous {{ backers.anonymous === 1 ? "backer" : "backers" }}</template>.
   </p>

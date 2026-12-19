@@ -1,8 +1,26 @@
 ---
 import Backers from "./Backers.vue";
+import { GUEST_ROLES } from "../data/days";
+
+// Each guest once, in the order they came, even if they guested twice. A role reads "Name, title".
+const guests = [...new Set(Object.entries(GUEST_ROLES).sort(([a], [b]) => Number(a) - Number(b)).map(([, role]) => role).filter(Boolean))].map((role) => {
+  const [name, ...title] = role.split(", ");
+  return { name, title: title.join(", ") };
+});
+const label = "m-0 font-mono text-[10px] font-medium tracking-wider text-night-muted uppercase";
 ---
 
-<section aria-labelledby="backers-title" class="mx-auto flex w-full max-w-[1600px] flex-col gap-2 px-4 pb-8 lg:px-12">
-  <h2 id="backers-title" class="m-0 font-mono text-[10px] font-medium tracking-wider text-night-muted uppercase">Backed by</h2>
-  <Backers client:idle />
-</section>
+<div class="mx-auto flex w-full max-w-[1600px] flex-col gap-8 px-4 pb-8 lg:px-12">
+  <section aria-labelledby="guests-title" class="flex flex-col gap-2">
+    <h2 id="guests-title" class={label}>Special thanks to our guests</h2>
+    <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-1.5 p-0 font-mono text-sm leading-relaxed md:text-base">
+      {guests.map(({ name, title }) => (
+        <li><span class="text-night-text">{name}</span>{title && <span class="text-night-sub">, {title}</span>}</li>
+      ))}
+    </ul>
+  </section>
+  <section aria-labelledby="backers-title" class="flex flex-col gap-2">
+    <h2 id="backers-title" class={label}>Backed by</h2>
+    <Backers client:idle />
+  </section>
+</div>
