@@ -571,6 +571,16 @@ export const history: Record<number, ShippedIdea> = {
     shorts: [],
     wrecked: true,
   },
+  32: {
+    id: "8b6e4e4b-3cbc-4041-a5a8-58410190b9d1",
+    title: "Learning when you don't know where to start",
+    problem: "Many people know they want to level up or fix something, but feel overwhelmed about what to learn and where to start. Generic courses teach to the average learner, and DIY AI chats scatter across threads with no memory and pitch material at the wrong level. So we're building Pearl: a personalised learning MCP for ChatGPT and Claude that uses Socratic onboarding to map where you are and where you want to get to, builds a tailored course around your schedule, remembers what you practise and adapts as you go.",
+    owner: "Shahnawaz",
+    sponsors: [{ name: "Shahnawaz", amount: 100 }],
+    appUrl: "https://build40for40.com/pearl/",
+    recordingUrl: "https://www.twitch.tv/build40for40",
+    shorts: [],
+  },
   33: {
     id: "extra-day-33",
     title: "Who buzzed first?",
