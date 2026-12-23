@@ -628,6 +628,7 @@ export const history: Record<number, ShippedIdea> = {
   39: {
     id: "extra-day-39",
     title: "One podcast episode, a whole week of posts",
+    owner: "Andreea",
     problem: "You finish recording a podcast and think you're done. You're not. Somebody still has to listen to the whole thing again, find the good bits, cut the clips, type out the captions and make the quote cards. If you haven't got an editor, that somebody is you, so mostly it doesn't happen. So we're building Soundbite. Drop in an episode, audio or video, and it finds the chapters and the lines worth posting, then turns them into captioned clips and quote cards. Change anything you like, then download the lot or share it straight from your phone.",
     sponsors: [],
     appUrl: "https://build40for40.com/day39/",
